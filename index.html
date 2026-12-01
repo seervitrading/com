@@ -3271,7 +3271,26 @@ nav>.wrap>#notificationBell{order:5!important;display:flex!important;align-items
 
 
 .seervi-mobile-products-back{display:none !important}
-.product-modal-box>.seervi-public-product-back{position:absolute;right:16px;top:14px;z-index:2}
+.product-modal-box>.seervi-public-product-back{
+  position:absolute;
+  right:16px;
+  top:14px;
+  z-index:5;
+  background:rgba(21,26,32,.98) !important;
+  border:1px solid #3b4652 !important;
+  color:#d7dde4 !important;
+  box-shadow:0 5px 18px rgba(0,0,0,.38);
+  opacity:1 !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+}
+.product-modal-box>.seervi-public-product-back:hover,
+.product-modal-box>.seervi-public-product-back:focus-visible{
+  background:#202830 !important;
+  border-color:var(--accent2,#39aaa5) !important;
+  color:#ffffff !important;
+  outline:none;
+}
 
 @media(max-width:600px){
   .seervi-mobile-products-back{display:inline-flex !important;align-items:center !important;justify-content:center !important;flex:0 0 auto !important;white-space:nowrap !important}
