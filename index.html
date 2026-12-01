@@ -9817,7 +9817,6 @@ function updateAuthNav(){
     identity.title=loggedIn ? ('Logged in as '+email+' — dashboard access') : 'Seervi Trading';
     identity.setAttribute('aria-label',(loggedIn?'Logged in as ':'Contact email: ')+email);
   }
-  updateTopDateTime();
 }
 window.openAccountIdentity=function(){
   if(crmUser){openMyDashboard();return;}
