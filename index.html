@@ -8136,10 +8136,6 @@ function setMobileMenuState(open){
   nav?.classList.toggle('mobile-open',!!open);
   document.body.classList.toggle('mobile-menu-active',!!open);
 }
-function toggleMobileMenu(){
-  const nav=document.querySelector('.navlinks');
-  setMobileMenuState(!nav?.classList.contains('mobile-open'));
-}
 document.addEventListener('click',e=>{
   if(e.target.closest('.navlinks a,.navlinks .nav-admin-link')){
     setMobileMenuState(false);
@@ -8154,7 +8150,24 @@ document.addEventListener('keydown',function(e){
     if(typeof closeProfile==='function') closeProfile();
   }
 });
-</script><div aria-label="Mobile quick navigation" class="mobile-bottom-bar"><a href="#home" onclick="showMobileHome(event)"><b>⌂</b><span>HOME</span></a><button aria-label="Open catalogues" onclick="openCataloguePanel()" type="button"><b>▤</b><span>CATALOGUE</span></button><a href="#profiles" onclick="showMobileProducts(event)"><b>▦</b><span>PRODUCTS</span></a><button onclick="openCart()" type="button"><b>🛒</b><span>CART</span></button></div><script>
+</script><div aria-label="Mobile quick navigation" class="mobile-bottom-bar"><a href="#home" onclick="showMobileHome(event)"><b>⌂</b><span>HOME</span></a><button aria-label="Open catalogues" onclick="openCataloguePanel()" type="button"><b>▤</b><span>CATALOGUE</span></button><a href="#profiles" onclick="showMobileProducts(event)"><b>▦</b><span>PRODUCTS</span></a><button onclick="openCart()" type="button"><b>🛒</b><span>CART</span></button></div>
+<script>
+/* Subtle native haptic feedback for mobile bottom-navigation switches. */
+(function(){
+  'use strict';
+  const nav = document.querySelector('.mobile-bottom-bar');
+  if (!nav || nav.dataset.hapticReady === '1') return;
+  nav.dataset.hapticReady = '1';
+  nav.addEventListener('click', function(event){
+    const control = event.target && event.target.closest('a,button');
+    if (!control || !nav.contains(control)) return;
+    if (!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
+    if (typeof navigator.vibrate !== 'function') return;
+    try { navigator.vibrate(8); } catch (_) {}
+  }, {passive:true});
+})();
+</script>
+<script>
 /* ===== V42 UX ENHANCEMENTS ===== */
 (function(){
   const input = document.querySelector('.catalog-search input');
@@ -8299,7 +8312,7 @@ document.addEventListener('keydown',function(e){
 })();
 </script>
 <script>
-function seerviContactDisplay(){const b=window.SeerviSiteSettings?.branding||{};const f=n=>{const d=String(n||'').replace(/\D/g,'').replace(/^91/,'');return d.length===10?'+91 '+d.slice(0,5)+' '+d.slice(5):'+'+String(n||'').replace(/\D/g,'');};return `${b.contact1Name||'KAILASH SEERVI'} ${f(b.contact1Number||'917073741650')} | ${b.contact2Name||'SHRAVAN KUMAR'} ${f(b.contact2Number||'9740598345')}`;} </script><script>
+</script><script>
 /* ===== MOBILE HOME / PRODUCTS VIEWS ===== */
 (function(){
   window.showMobileProducts=function(e){
@@ -13608,10 +13621,6 @@ window.crmAddLedgerEntry = async function(){
 let seerviInventoryState=Object.create(null);
 let seerviInventoryQty=Object.create(null);
 let seerviInventoryItems=[];
-
-function inventoryNormaliseKey(v){
-  return String(v||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,120);
-}
 
 function inventoryCategoryName(id){
   return seerviItemCategoriesCache.find(x=>x.id===id)?.name||'';
