@@ -5535,6 +5535,94 @@ html.seervi-light-theme nav>.wrap>.seervi-mobile-account-menu-toggle:hover{
   }
 }
 </style>
+<style id="seervi-dashboard-section-screens">
+/* SEERVI dashboard section screens: each existing section modal gets its own
+   full-viewport mobile surface. Existing section DOM and action handlers stay intact. */
+@media(max-width:700px){
+  #gstProfileModal,
+  #notificationPostModal,
+  #seerviItemsModal,
+  #crmPartyLedgerViewModal,
+  #crmQuoteViewModal,
+  #adminCataloguesModal,
+  #adminSettingsModal,
+  #adminBackupOptionsModal,
+  #seerviActivityModal,
+  #adminStockModal,
+  #adminNewPartyModal{
+    position:fixed!important;
+    inset:0!important;
+    width:100vw!important;
+    height:100dvh!important;
+    min-height:100dvh!important;
+    max-height:100dvh!important;
+    margin:0!important;
+    padding:0!important;
+    border:0!important;
+    border-radius:0!important;
+    z-index:2147482200!important;
+    isolation:isolate!important;
+    overflow:hidden!important;
+  }
+
+  #gstProfileModal > .crm-panel,
+  #notificationPostModal > .crm-panel,
+  #seerviItemsModal > .crm-panel,
+  #crmPartyLedgerViewModal > .crm-panel,
+  #crmQuoteViewModal > .crm-panel,
+  #adminCataloguesModal > .crm-panel,
+  #adminSettingsModal > .crm-panel,
+  #adminBackupOptionsModal > .crm-panel,
+  #seerviActivityModal > .crm-panel,
+  #adminStockModal > .crm-panel,
+  #adminNewPartyModal > .crm-panel{
+    position:absolute!important;
+    inset:0!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:100%!important;
+    min-height:100%!important;
+    max-height:100%!important;
+    margin:0!important;
+    border-radius:0!important;
+    transform:none!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+    padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;
+  }
+
+  #gstProfileModal > .crm-backdrop,
+  #notificationPostModal > .crm-backdrop,
+  #seerviItemsModal > .crm-backdrop,
+  #crmPartyLedgerViewModal > .crm-backdrop,
+  #crmQuoteViewModal > .crm-backdrop,
+  #adminCataloguesModal > .crm-backdrop,
+  #adminSettingsModal > .crm-backdrop,
+  #adminBackupOptionsModal > .crm-backdrop,
+  #seerviActivityModal > .crm-backdrop,
+  #adminStockModal > .crm-backdrop,
+  #adminNewPartyModal > .crm-backdrop{
+    position:absolute!important;
+    inset:0!important;
+  }
+
+  body:has(#gstProfileModal.show),
+  body:has(#notificationPostModal.show),
+  body:has(#seerviItemsModal.show),
+  body:has(#crmPartyLedgerViewModal.show),
+  body:has(#crmQuoteViewModal.show),
+  body:has(#adminCataloguesModal.show),
+  body:has(#adminSettingsModal.show),
+  body:has(#adminBackupOptionsModal.show),
+  body:has(#seerviActivityModal.show){
+    overflow:hidden!important;
+    overscroll-behavior:none!important;
+  }
+}
+</style>
 </head><body><nav><div class="wrap" style="width:100%;display:flex;align-items:center;justify-content:space-between"><div class="nav-left-group"><div aria-label="Account" class="bw-account-identity bw-account-identity-top" id="bwAccountIdentity"><span id="topLoginEmail">seervitrading@gmail.com</span></div></div><div class="navlinks"><a class="nav-home" href="#home">Home</a><a class="nav-about" href="#about">About</a><a class="nav-catalogue" href="#homeCatalogues">Catalogue</a><a class="nav-products" href="#profiles">Products</a></div><div class="nav-dashboard-slot"><button aria-expanded="false" aria-label="Open account menu" class="seervi-mobile-account-menu-toggle" id="seerviMobileAccountMenuToggle" onclick="seerviToggleMobileAccountMenu(event)" type="button"><span></span><span></span><span></span></button><div class="top-account-actions" id="bwNavActions"><button class="bw-nav-login" id="bwNavLogin" onclick="openCustomerLogin()" type="button">Log In</button><button class="bw-nav-signup" id="bwNavSignup" onclick="openPartySignup()" type="button">Sign Up</button><button class="bw-nav-dashboard" hidden="" id="bwNavDashboard" onclick="openMyDashboard()" type="button">My Dashboard</button><button class="bw-nav-dashboard seervi-mobile-settings" hidden="" id="mobileNavSettings" onclick="openAdminSettings()" type="button">Settings</button><button class="bw-nav-dashboard seervi-mobile-signout" hidden="" id="mobileNavSignOut" onclick="seerviSignOutFromSlideBar()" type="button">Sign Out</button><div class="seervi-theme-control seervi-theme-control-mobile"><span>Appearance</span><button aria-label="Switch to light mode" aria-pressed="false" class="seervi-theme-toggle" id="seerviThemeToggleMobile" type="button"><span class="seervi-theme-icon">☀</span><span class="seervi-theme-label">Light</span></button></div><div class="seervi-language-control seervi-language-control-mobile"><span>Language</span><select aria-label="Select language" class="seervi-language-select" id="seerviLanguageSelectMobile"><option value="en">English</option><option value="hi">हिन्दी</option><option value="zh">中文</option><option value="mwr">मारवाड़ी</option><option value="kn">ಕನ್ನಡ</option><option value="mr">मराठी</option><option value="gu">ગુજરાતી</option><option value="te">తెలుగు</option><option value="ta">தமிழ்</option></select></div></div></div><div aria-label="Seervi Trading" class="seervi-mobile-topbar-brand">SEERVI TRADING</div><a class="nav-contact" href="#contact">Contact</a><a class="btn nav-quote" href="#contact">Get a Quote</a><button aria-label="Open cart" class="cart-nav-btn" onclick="openCart()" type="button">
  CART <span id="cartCount">0</span></button><button aria-controls="notificationModal" aria-haspopup="dialog" aria-label="Open notifications" class="notification-bell" id="notificationBell" onclick="openNotifications()" type="button">
 <span class="notification-bell-icon">🔔</span><span class="notification-unread-badge" hidden="" id="notificationUnreadBadge">0</span>
