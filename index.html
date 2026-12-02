@@ -5376,6 +5376,65 @@ html.seervi-light-theme nav>.wrap>.seervi-mobile-account-menu-toggle:hover{
 @media(min-width:601px){.seervi-quick-contact,.seervi-quick-contact-backdrop{display:none!important;}}
 @media(prefers-reduced-motion:reduce){.seervi-quick-contact,.seervi-quick-contact-backdrop{transition:none!important;}}
 </style>
+<style id="seervi-independent-dashboard-views">
+/* Independent full-screen app surfaces for Admin and Customer dashboards.
+   Keep the existing dashboard DOM, controls, permissions and data handlers intact. */
+@media(max-width:600px){
+  #crmModal,
+  #accountDashboardModal,
+  #customerLoginModal:has(#customerDashboardView:not([hidden])){
+    position:fixed!important;
+    inset:0!important;
+    width:100vw!important;
+    height:100dvh!important;
+    min-height:100dvh!important;
+    margin:0!important;
+    padding:0!important;
+    z-index:2147482000!important;
+    overflow:hidden!important;
+    border-radius:0!important;
+    isolation:isolate!important;
+  }
+  #crmModal .crm-backdrop,
+  #accountDashboardModal .crm-backdrop,
+  #customerLoginModal:has(#customerDashboardView:not([hidden])) .crm-backdrop{
+    position:absolute!important;
+    inset:0!important;
+    opacity:1!important;
+  }
+  #crmModal .crm-panel,
+  #accountDashboardModal .crm-panel,
+  #customerLoginModal:has(#customerDashboardView:not([hidden])) .crm-panel{
+    position:absolute!important;
+    inset:0!important;
+    width:100%!important;
+    max-width:none!important;
+    height:100%!important;
+    max-height:100%!important;
+    min-height:100%!important;
+    margin:0!important;
+    border-radius:0!important;
+    transform:none!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  #crmModal .crm-panel,
+  #accountDashboardModal .crm-panel{
+    padding-bottom:env(safe-area-inset-bottom,0px)!important;
+  }
+  #customerLoginModal:has(#customerDashboardView:not([hidden])) .crm-panel{
+    padding-bottom:env(safe-area-inset-bottom,0px)!important;
+  }
+  body:has(#crmModal.show),
+  body:has(#accountDashboardModal.show),
+  body:has(#customerLoginModal.show #customerDashboardView:not([hidden])){
+    overflow:hidden!important;
+    overscroll-behavior:none;
+  }
+}
+</style>
 </head><body><nav><div class="wrap" style="width:100%;display:flex;align-items:center;justify-content:space-between"><div class="nav-left-group"><div aria-label="Account" class="bw-account-identity bw-account-identity-top" id="bwAccountIdentity"><span id="topLoginEmail">seervitrading@gmail.com</span></div></div><div class="navlinks"><a class="nav-home" href="#home">Home</a><a class="nav-about" href="#about">About</a><a class="nav-catalogue" href="#homeCatalogues">Catalogue</a><a class="nav-products" href="#profiles">Products</a></div><div class="nav-dashboard-slot"><button aria-expanded="false" aria-label="Open account menu" class="seervi-mobile-account-menu-toggle" id="seerviMobileAccountMenuToggle" onclick="seerviToggleMobileAccountMenu(event)" type="button"><span></span><span></span><span></span></button><div class="top-account-actions" id="bwNavActions"><button class="bw-nav-login" id="bwNavLogin" onclick="openCustomerLogin()" type="button">Log In</button><button class="bw-nav-signup" id="bwNavSignup" onclick="openPartySignup()" type="button">Sign Up</button><button class="bw-nav-dashboard" hidden="" id="bwNavDashboard" onclick="openMyDashboard()" type="button">My Dashboard</button><button class="bw-nav-dashboard seervi-mobile-settings" hidden="" id="mobileNavSettings" onclick="openAdminSettings()" type="button">Settings</button><button class="bw-nav-dashboard seervi-mobile-signout" hidden="" id="mobileNavSignOut" onclick="seerviSignOutFromSlideBar()" type="button">Sign Out</button><div class="seervi-theme-control seervi-theme-control-mobile"><span>Appearance</span><button aria-label="Switch to light mode" aria-pressed="false" class="seervi-theme-toggle" id="seerviThemeToggleMobile" type="button"><span class="seervi-theme-icon">☀</span><span class="seervi-theme-label">Light</span></button></div><div class="seervi-language-control seervi-language-control-mobile"><span>Language</span><select aria-label="Select language" class="seervi-language-select" id="seerviLanguageSelectMobile"><option value="en">English</option><option value="hi">हिन्दी</option><option value="zh">中文</option><option value="mwr">मारवाड़ी</option><option value="kn">ಕನ್ನಡ</option><option value="mr">मराठी</option><option value="gu">ગુજરાતી</option><option value="te">తెలుగు</option><option value="ta">தமிழ்</option></select></div></div></div><div aria-label="Seervi Trading" class="seervi-mobile-topbar-brand">SEERVI TRADING</div><a class="nav-contact" href="#contact">Contact</a><a class="btn nav-quote" href="#contact">Get a Quote</a><button aria-label="Open cart" class="cart-nav-btn" onclick="openCart()" type="button">
  CART <span id="cartCount">0</span></button><button aria-controls="notificationModal" aria-haspopup="dialog" aria-label="Open notifications" class="notification-bell" id="notificationBell" onclick="openNotifications()" type="button">
 <span class="notification-bell-icon">🔔</span><span class="notification-unread-badge" hidden="" id="notificationUnreadBadge">0</span>
@@ -18216,13 +18275,13 @@ function seerviShowSaveSuccess(message){
     if(!isMobile()) return;
     closeLayers();
     if(view==='cart'){
-      try{baseShowHome?.({preventDefault(){}});}catch(e){}
+      /* Cart is a full-screen primary view on mobile. Do not reset the
+         underlying page to Home; keep the previous view intact for Back. */
       try{baseOpenCart?.();}catch(e){}
-      document.body.classList.remove('mobile-products-view');
     }else if(view==='catalogue'){
-      try{baseShowHome?.({preventDefault(){}});}catch(e){}
+      /* Catalogue is also a full-screen primary view. Its opaque panel
+         covers the app viewport without forcing Home underneath it. */
       try{baseOpenCatalogue?.();}catch(e){}
-      document.body.classList.remove('mobile-products-view');
     }else if(view==='products'){
       try{baseShowProducts?.({preventDefault(){}});}catch(e){}
     }else{
