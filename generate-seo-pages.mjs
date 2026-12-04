@@ -204,20 +204,29 @@ function pageHtml(item, categoryName, subcategoryName, url) {
     : '<div class="no-image">Product image currently unavailable</div>';
   const specRows = Object.entries(specifications).map(([key, value]) => `<tr><th scope="row">${htmlEscape(key)}</th><td>${htmlEscape(value)}</td></tr>`).join('');
   const categoryLine = [categoryName, subcategoryName].filter(Boolean).join(' / ');
+  // These catalogue products are enquiry-led and do not publish fixed prices,
+  // customer reviews, or aggregate ratings. Do not emit Product rich-result
+  // markup that would require fabricated offers/reviews/ratings. Use WebPage
+  // metadata for indexing and keep the complete product details visible in HTML.
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'Product',
-    name,
+    '@type': 'WebPage',
+    name: title,
     description: metaDescription,
     url,
-    ...(images.length ? { image: images } : {}),
-    ...(model ? { model, mpn: model } : {}),
-    ...(categoryLine ? { category: categoryLine } : {}),
-    ...(Object.keys(specifications).length ? {
-      additionalProperty: Object.entries(specifications).map(([property, value]) => ({
-        '@type': 'PropertyValue', name: property, value
-      }))
-    } : {})
+    ...(images.length ? {
+      primaryImageOfPage: {
+        '@type': 'ImageObject',
+        url: images[0]
+      }
+    } : {}),
+    about: {
+      '@type': 'Thing',
+      name,
+      description: metaDescription,
+      ...(model ? { identifier: model } : {}),
+      ...(categoryLine ? { disambiguatingDescription: categoryLine } : {})
+    }
   };
   const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
   const variantsMarkup = variants.length
