@@ -5696,6 +5696,106 @@ html.seervi-light-theme nav>.wrap>.seervi-mobile-account-menu-toggle:hover{
   .mobile-bottom-bar .mobile-contact-plus{transition:none!important;}
 }
 </style>
+<style id="seervi-taskbar-slim-inner-rounded">
+/* Slimmer premium pill taskbar with rounded inner navigation tiles */
+@media(max-width:600px){
+  .mobile-bottom-bar{
+    left:50%!important;
+    right:auto!important;
+    width:calc(100% - 36px)!important;
+    max-width:none!important;
+    min-height:58px!important;
+    height:58px!important;
+    padding:5px 7px!important;
+    gap:4px!important;
+    transform:translateX(-50%)!important;
+    border-radius:999px!important;
+    box-sizing:border-box!important;
+    overflow:visible!important;
+    align-items:center!important;
+  }
+  .mobile-bottom-bar>a,
+  .mobile-bottom-bar>button:not(.mobile-contact-plus){
+    height:46px!important;
+    min-height:46px!important;
+    padding:3px 2px!important;
+    border-radius:16px!important;
+    gap:1px!important;
+    background:transparent!important;
+    transition:background .18s ease,transform .18s ease,box-shadow .18s ease!important;
+  }
+  .mobile-bottom-bar>a:active,
+  .mobile-bottom-bar>button:not(.mobile-contact-plus):active{
+    border-radius:16px!important;
+    background:rgba(63,167,163,.16)!important;
+    transform:scale(.96)!important;
+  }
+  .mobile-bottom-bar>a.active,
+  .mobile-bottom-bar>button.active,
+  .mobile-bottom-bar>a[data-seervi-active="1"],
+  .mobile-bottom-bar>button[data-seervi-active="1"]{
+    border-radius:17px!important;
+    background:rgba(63,167,163,.16)!important;
+    box-shadow:inset 0 0 0 1px rgba(82,190,181,.22)!important;
+  }
+  .mobile-bottom-bar .mobile-contact-plus{
+    width:46px!important;
+    height:46px!important;
+    min-width:46px!important;
+    min-height:46px!important;
+    margin-top:-19px!important;
+    border-width:3px!important;
+    border-radius:50%!important;
+  }
+  .mobile-bottom-bar .mobile-contact-plus>b{
+    font-size:29px!important;
+  }
+}
+@media(max-width:380px){
+  .mobile-bottom-bar{
+    width:calc(100% - 36px)!important;
+    padding-left:5px!important;
+    padding-right:5px!important;
+  }
+}
+</style>
+<style id="seervi-taskbar-remove-inner-boundary">
+/* Match the reference: active tab has a soft filled pill, without an inner outline. */
+@media(max-width:600px){
+  .mobile-bottom-bar>a,
+  .mobile-bottom-bar>button:not(.mobile-contact-plus){
+    border:0!important;
+    outline:0!important;
+    box-shadow:none!important;
+  }
+  .mobile-bottom-bar>a.active,
+  .mobile-bottom-bar>button.active,
+  .mobile-bottom-bar>a[data-seervi-active="1"],
+  .mobile-bottom-bar>button[data-seervi-active="1"]{
+    border:0!important;
+    outline:0!important;
+    background:rgba(255,255,255,.075)!important;
+    box-shadow:none!important;
+    border-radius:999px!important;
+  }
+  .mobile-bottom-bar>a.active::before,
+  .mobile-bottom-bar>button.active::before,
+  .mobile-bottom-bar>a[data-seervi-active="1"]::before,
+  .mobile-bottom-bar>button[data-seervi-active="1"]::before{
+    border:0!important;
+    box-shadow:none!important;
+  }
+  html.seervi-light-theme .mobile-bottom-bar>a.active,
+  html.seervi-light-theme .mobile-bottom-bar>button.active,
+  html.seervi-light-theme .mobile-bottom-bar>a[data-seervi-active="1"],
+  html.seervi-light-theme .mobile-bottom-bar>button[data-seervi-active="1"]{
+    background:rgba(63,167,163,.12)!important;
+    border:0!important;
+    outline:0!important;
+    box-shadow:none!important;
+  }
+}
+</style>
 </head><body><nav><div class="wrap" style="width:100%;display:flex;align-items:center;justify-content:space-between"><div class="nav-left-group"><div aria-label="Account" class="bw-account-identity bw-account-identity-top" id="bwAccountIdentity"><span id="topLoginEmail">seervitrading@gmail.com</span></div></div><div class="navlinks"><a class="nav-home" href="#home">Home</a><a class="nav-about" href="#about">About</a><a class="nav-catalogue" href="#homeCatalogues">Catalogue</a><a class="nav-products" href="#profiles">Products</a></div><div class="nav-dashboard-slot"><button aria-expanded="false" aria-label="Open account menu" class="seervi-mobile-account-menu-toggle" id="seerviMobileAccountMenuToggle" onclick="seerviToggleMobileAccountMenu(event)" type="button"><span></span><span></span><span></span></button><div class="top-account-actions" id="bwNavActions"><button class="bw-nav-login" id="bwNavLogin" onclick="openCustomerLogin()" type="button">Log In</button><button class="bw-nav-signup" id="bwNavSignup" onclick="openPartySignup()" type="button">Sign Up</button><button class="bw-nav-dashboard" hidden="" id="bwNavDashboard" onclick="openMyDashboard()" type="button">My Dashboard</button><button class="bw-nav-dashboard seervi-mobile-settings" hidden="" id="mobileNavSettings" onclick="openAdminSettings()" type="button">Settings</button><button class="bw-nav-dashboard seervi-mobile-signout" hidden="" id="mobileNavSignOut" onclick="seerviSignOutFromSlideBar()" type="button">Sign Out</button><div class="seervi-theme-control seervi-theme-control-mobile"><span>Appearance</span><button aria-label="Switch to light mode" aria-pressed="false" class="seervi-theme-toggle" id="seerviThemeToggleMobile" type="button"><span class="seervi-theme-icon">☀</span><span class="seervi-theme-label">Light</span></button></div><div class="seervi-language-control seervi-language-control-mobile"><span>Language</span><select aria-label="Select language" class="seervi-language-select" id="seerviLanguageSelectMobile"><option value="en">English</option><option value="hi">हिन्दी</option><option value="zh">中文</option><option value="mwr">मारवाड़ी</option><option value="kn">ಕನ್ನಡ</option><option value="mr">मराठी</option><option value="gu">ગુજરાતી</option><option value="te">తెలుగు</option><option value="ta">தமிழ்</option></select></div></div></div><div aria-label="Seervi Trading" class="seervi-mobile-topbar-brand">SEERVI TRADING</div><a class="nav-contact" href="#contact">Contact</a><a class="btn nav-quote" href="#contact">Get a Quote</a><button aria-label="Open cart" class="cart-nav-btn" onclick="openCart()" type="button">
  CART <span id="cartCount">0</span></button><button aria-controls="notificationModal" aria-haspopup="dialog" aria-label="Open notifications" class="notification-bell" id="notificationBell" onclick="openNotifications()" type="button">
 <span class="notification-bell-icon">🔔</span><span class="notification-unread-badge" hidden="" id="notificationUnreadBadge">0</span>
@@ -15951,11 +16051,6 @@ function seerviPublicReplaceCategoryItems(categoryId,items){
   seerviPublicItems=[...byId.values()].sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
 }
 
-function seerviPublicMergeItems(items){
-  const map=new Map(seerviPublicItems.map(item=>[String(item.id),item]));
-  (Array.isArray(items)?items:[]).forEach(item=>{if(item&&item.id)map.set(String(item.id),item);});
-  seerviPublicItems=[...map.values()].sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
-}
 
 async function seerviPublicProductDataChanged(){
   // Invalidate product-only caches without touching settings, PDFs, cart or CRM.
