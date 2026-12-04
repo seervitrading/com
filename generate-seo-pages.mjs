@@ -122,17 +122,49 @@ function asText(value) {
   return '';
 }
 
+// Product images may be stored as full URLs or repository-relative paths
+// such as Product/Profile/Strip-Profile/1707cc-black.webp.
+function decodeURIComponentSafe(value) {
+  try { return decodeURIComponent(value); }
+  catch { return value; }
+}
+
+function resolveProductImageUrl(value) {
+  const raw = asText(value);
+  if (!raw) return '';
+
+  // Keep already absolute web URLs unchanged.
+  if (/^https?:\/\//i.test(raw)) return raw;
+  if (raw.startsWith('//')) return `https:${raw}`;
+
+  // Do not publish unsupported schemes (for example gs:// or javascript:).
+  if (/^[a-z][a-z0-9+.-]*:/i.test(raw)) return '';
+
+  const normalised = raw.replace(/\\/g, '/');
+  const match = normalised.match(/^([^?#]*)([?#].*)?$/);
+  const pathPart = match?.[1] || '';
+  const suffix = match?.[2] || '';
+  const encodedPath = pathPart.split('/').map((segment, index) =>
+    index === 0 && segment === '' ? '' : encodeURIComponent(decodeURIComponentSafe(segment))
+  ).join('/');
+
+  try { return new URL(`${encodedPath}${suffix}`, `${SITE_URL}/`).href; }
+  catch { return ''; }
+}
+
 function getImages(item) {
   const images = [];
-  const main = asText(item.imageWebpUrl);
-  if (main) images.push(main);
-  if (Array.isArray(item.galleryImages)) {
-    for (const value of item.galleryImages) {
-      const image = asText(value);
-      if (image && !images.some(existing => existing.toLowerCase() === image.toLowerCase())) images.push(image);
+  const candidates = [
+    item.imageWebpUrl,
+    ...(Array.isArray(item.galleryImages) ? item.galleryImages : [])
+  ];
+  for (const value of candidates) {
+    const image = resolveProductImageUrl(value);
+    if (image && !images.some(existing => existing.toLowerCase() === image.toLowerCase())) {
+      images.push(image);
     }
   }
-  return images.filter(url => /^https:\/\//i.test(url));
+  return images;
 }
 
 function getSpecifications(item) {
