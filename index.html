@@ -5266,8 +5266,8 @@ html.seervi-light-theme nav>.wrap>.seervi-mobile-account-menu-toggle:hover{
   function items(){return Array.from(document.querySelectorAll('.mobile-bottom-bar a,.mobile-bottom-bar button'));}
   function mark(view){
     items().forEach(function(el){
-      el.removeAttribute('data-seervi-active');
       el.classList.remove('active');
+      el.removeAttribute('data-seervi-active');
     });
     var target=null;
     var v=String(view||'home');
@@ -5275,7 +5275,7 @@ html.seervi-light-theme nav>.wrap>.seervi-mobile-account-menu-toggle:hover{
     else if(v==='catalogue') target=items().find(function(el){return /catalogue/i.test((el.textContent||''))});
     else if(v==='products') target=items().find(function(el){return /products/i.test((el.textContent||''))});
     else if(v==='cart') target=items().find(function(el){return /cart/i.test((el.textContent||''))});
-    if(target){target.setAttribute('data-seervi-active','1');target.classList.add('active');}
+    if(target) target.classList.add('active');
   }
   function bind(){
     var bar=document.querySelector('.mobile-bottom-bar');
@@ -5940,6 +5940,81 @@ html.seervi-light-theme nav>.wrap>.seervi-mobile-account-menu-toggle:hover{
     display:none!important;
   }
   html.seervi-light-theme .mobile-bottom-bar>.mobile-cart-shortcut .mobile-cart-count-badge{
+    border-color:#f7f8f9!important;
+  }
+}
+</style>
+<style id="seervi-taskbar-final-state-fix">
+/* Final taskbar state: one active marker and a truly circular cart badge. */
+@media(max-width:600px){
+  .mobile-bottom-bar>a,
+  .mobile-bottom-bar>button:not(.mobile-contact-plus){
+    box-shadow:none!important;
+  }
+  .mobile-bottom-bar>a.active,
+  .mobile-bottom-bar>button.active{
+    border:0!important;
+    outline:0!important;
+    border-radius:999px!important;
+    background:rgba(255,255,255,.075)!important;
+    box-shadow:none!important;
+    transform:none!important;
+  }
+  .mobile-bottom-bar>a.active::after,
+  .mobile-bottom-bar>button.active::after{
+    content:""!important;
+    display:block!important;
+    width:20px!important;
+    height:2px!important;
+    left:50%!important;
+    bottom:2px!important;
+    border:0!important;
+    border-radius:999px!important;
+    transform:translateX(-50%)!important;
+    background:#3fa7a3!important;
+    box-shadow:none!important;
+    animation:none!important;
+  }
+  .mobile-bottom-bar>a.active::before,
+  .mobile-bottom-bar>button.active::before{
+    content:none!important;
+    display:none!important;
+  }
+  .mobile-bottom-bar>.mobile-cart-shortcut{
+    position:relative!important;
+    overflow:visible!important;
+  }
+  .mobile-bottom-bar>.mobile-cart-shortcut>#mobileCartCountBadge{
+    all:unset!important;
+    position:absolute!important;
+    top:-4px!important;
+    right:5px!important;
+    z-index:30!important;
+    display:grid!important;
+    place-items:center!important;
+    width:22px!important;
+    min-width:22px!important;
+    max-width:22px!important;
+    height:22px!important;
+    min-height:22px!important;
+    max-height:22px!important;
+    box-sizing:border-box!important;
+    padding:0!important;
+    border:2px solid #171b20!important;
+    border-radius:50%!important;
+    background:#ef4444!important;
+    color:#fff!important;
+    font:800 11px/1 Arial,sans-serif!important;
+    font-variant-numeric:tabular-nums!important;
+    text-align:center!important;
+    white-space:nowrap!important;
+    box-shadow:0 2px 5px rgba(0,0,0,.3)!important;
+    pointer-events:none!important;
+  }
+  .mobile-bottom-bar>.mobile-cart-shortcut>#mobileCartCountBadge[hidden]{
+    display:none!important;
+  }
+  html.seervi-light-theme .mobile-bottom-bar>.mobile-cart-shortcut>#mobileCartCountBadge{
     border-color:#f7f8f9!important;
   }
 }
@@ -8756,7 +8831,7 @@ document.addEventListener('keydown',function(e){
 <a href="#profiles" onclick="showMobileProducts(event)"><b>▦</b><span>PRODUCTS</span></a>
 <button aria-label="Open contact options" aria-expanded="false" aria-controls="seerviQuickContact" class="mobile-contact-plus" onclick="toggleSeerviQuickContact(event)" type="button"><b>＋</b></button>
 <button aria-label="Open catalogues" onclick="openCataloguePanel()" type="button"><b>▤</b><span>CATALOGUE</span></button>
-<button aria-label="Open cart" class="mobile-cart-shortcut" onclick="openCart()" type="button"><b>🛒</b><span>CART</span><span aria-label="0 items in cart" class="mobile-cart-count-badge" id="mobileCartCountBadge" hidden>0</span></button>
+<button aria-label="Open cart" class="mobile-cart-shortcut" onclick="openCart()" type="button"><b>🛒</b><span>CART</span><i aria-label="0 items in cart" class="mobile-cart-count-badge" id="mobileCartCountBadge" hidden>0</i></button>
 </div>
 <div aria-hidden="true" class="seervi-quick-contact-backdrop" id="seerviQuickContactBackdrop" onclick="closeSeerviQuickContact()"></div>
 <div aria-label="Contact Seervi Trading" aria-hidden="true" class="seervi-quick-contact" id="seerviQuickContact" role="dialog">
