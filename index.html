@@ -6032,113 +6032,82 @@ html.seervi-light-theme .seervi-skeleton-block::after{
 </style>
 
 
-<style id="seervi-home-animated-products">
-/* Home featured-products carousel mirrors the existing animated catalogue strip. */
-.seervi-home-products-section{
-  position:relative;overflow:hidden;padding:42px 0 34px;
-  background:transparent;border-top:0;scroll-margin-top:70px;
+<style id="seervi-unified-toast-styles">
+#seerviNonBlockingToast{
+  position:fixed!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:24px!important;
+  top:auto!important;
+  z-index:2147482500!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:11px!important;
+  width:max-content!important;
+  max-width:min(440px,calc(100vw - 28px))!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  padding:12px 15px!important;
+  border:1px solid rgba(143,158,174,.24)!important;
+  border-radius:14px!important;
+  background:rgba(29,33,39,.97)!important;
+  color:#f4f6f8!important;
+  box-shadow:0 12px 36px rgba(0,0,0,.34)!important;
+  font:600 13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif!important;
+  text-align:left!important;
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  transform:translate(-50%,14px)!important;
+  transition:opacity .2s ease,transform .2s ease,visibility .2s ease!important;
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
 }
-.seervi-home-products-head{
-  display:flex;align-items:flex-end;justify-content:space-between;
-  gap:20px;margin-bottom:22px;
+#seerviNonBlockingToast.show{
+  opacity:1!important;
+  visibility:visible!important;
+  transform:translate(-50%,0)!important;
 }
-.seervi-home-products-head .tag{margin-bottom:6px}
-.seervi-home-products-head h2{
-  margin:0;font-size:clamp(26px,3vw,38px);letter-spacing:-.8px;
+#seerviNonBlockingToast .seervi-toast-icon{
+  display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;
+  border-radius:50%;font-size:14px;font-weight:900;line-height:1;
+  background:rgba(63,167,163,.16);color:#79d0c8;
 }
-.seervi-home-products-head p{
-  max-width:520px;margin:0;color:#7f8995;font-size:12px;line-height:1.55;
+#seerviNonBlockingToast .seervi-toast-copy{min-width:0;overflow-wrap:anywhere}
+#seerviNonBlockingToast .seervi-toast-title{
+  display:block;margin:0 0 2px;font-size:11px;font-weight:800;
+  letter-spacing:.035em;color:#fff;
 }
-.seervi-home-products-track-wrap{
-  position:relative;overflow:hidden;margin:0 -1px;padding:8px 1px 20px;
+#seerviNonBlockingToast .seervi-toast-message{
+  display:block;color:#d0d6dc;font-size:12px;font-weight:500;line-height:1.4;
 }
-.seervi-home-products-track{
-  display:flex;gap:16px;width:max-content;
-  animation:seerviHomeProductsSlide 60s linear infinite;
+#seerviNonBlockingToast[data-kind="success"] .seervi-toast-icon{
+  color:#8ce0b1;background:rgba(55,175,111,.16);
 }
-.seervi-home-products-track:hover{animation-play-state:paused}
-.seervi-home-products-track.seervi-home-products-single{animation:none}
-.seervi-home-product-card{
-  width:min(470px,78vw);min-height:205px;display:grid;
-  grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:stretch;
-  padding:12px;border:1px solid #ffffff14;border-radius:16px;
-  background:linear-gradient(145deg,#13181e,#0c0f13);
-  box-shadow:0 16px 42px #0006;box-sizing:border-box;cursor:pointer;
-  transition:border-color .2s ease,transform .2s ease;
+#seerviNonBlockingToast[data-kind="error"] .seervi-toast-icon{
+  color:#ff9b9b;background:rgba(226,75,75,.16);
 }
-.seervi-home-product-card:hover{border-color:#ffffff35;transform:translateY(-2px)}
-.seervi-home-product-image{
-  width:150px;height:181px;display:flex;align-items:center;justify-content:center;
-  overflow:hidden;border-radius:11px;background:#171b20;border:1px solid #ffffff12;
+#seerviNonBlockingToast[data-kind="warning"] .seervi-toast-icon{
+  color:#f2ca78;background:rgba(224,166,58,.16);
 }
-.seervi-home-product-image img{display:block;width:100%;height:100%;object-fit:contain}
-.seervi-home-product-image .no-image{
-  color:#737e89;font-size:9px;font-weight:800;letter-spacing:1px;
+html.seervi-light-theme #seerviNonBlockingToast{
+  background:rgba(248,250,251,.98)!important;
+  color:#1b232b!important;
+  border-color:rgba(67,83,96,.18)!important;
+  box-shadow:0 12px 32px rgba(28,42,52,.18)!important;
 }
-.seervi-home-product-info{
-  min-width:0;display:flex;flex-direction:column;justify-content:center;padding-right:6px;
-}
-.seervi-home-product-kicker{
-  color:#8d97a2;font-size:8px;font-weight:900;letter-spacing:1.1px;margin-bottom:7px;
-  overflow-wrap:anywhere;
-}
-.seervi-home-product-name{
-  color:#f2f4f6;font-size:19px;font-weight:900;line-height:1.2;overflow-wrap:anywhere;
-}
-.seervi-home-product-model{
-  margin-top:7px;color:#737e89;font-size:10px;line-height:1.4;overflow-wrap:anywhere;
-}
-.seervi-home-product-open{
-  align-self:flex-start;margin-top:16px;border:1px solid #ffffff22;border-radius:999px;
-  background:#d9ece9;color:#0b0d10;padding:10px 14px;font-size:8px;
-  font-weight:900;letter-spacing:.7px;
-}
-.seervi-home-products-status{
-  display:flex;align-items:center;gap:9px;min-height:28px;
-  color:#7f8995;font-size:11px;
-}
-.seervi-home-products-status[hidden]{display:none!important}
-.seervi-home-products-more{
-  display:inline-flex;align-items:center;justify-content:center;margin-top:4px;
-  border:1px solid #ffffff18;border-radius:12px;background:#11171e;color:#fff;
-  padding:11px 15px;font-size:11px;font-weight:900;letter-spacing:.5px;cursor:pointer;
-}
-.seervi-home-products-more:hover{border-color:#d9ece9;color:#d9ece9}
-@keyframes seerviHomeProductsSlide{
-  0%{transform:translateX(0)}
-  100%{transform:translateX(calc(-50% - 8px))}
-}
-html.seervi-light-theme .seervi-home-products-section{color:var(--sv-ink)}
-html.seervi-light-theme .seervi-home-product-card{
-  background:linear-gradient(145deg,#fff,#f3f6f8);
-  border-color:var(--sv-line);box-shadow:0 12px 30px rgba(20,31,43,.07);
-}
-html.seervi-light-theme .seervi-home-product-image{background:#f2f4f6;border-color:var(--sv-line)}
-html.seervi-light-theme .seervi-home-product-name{color:var(--sv-ink)}
-html.seervi-light-theme .seervi-home-product-kicker,
-html.seervi-light-theme .seervi-home-product-model{color:#6c7782}
-html.seervi-light-theme .seervi-home-products-more{
-  background:#fff;color:var(--sv-ink);border-color:var(--sv-line);
-}
-@media(max-width:700px){
-  .seervi-home-products-section{padding:38px 0 28px}
-  .seervi-home-products-head{display:block;margin-bottom:18px}
-  .seervi-home-products-head p{margin-top:8px;font-size:10px}
-  .seervi-home-product-card{
-    width:82vw;grid-template-columns:105px minmax(0,1fr);
-    gap:12px;min-height:160px;padding:10px;
+html.seervi-light-theme #seerviNonBlockingToast .seervi-toast-title{color:#17212a}
+html.seervi-light-theme #seerviNonBlockingToast .seervi-toast-message{color:#4d5964}
+@media(max-width:600px){
+  #seerviNonBlockingToast{
+    bottom:calc(82px + env(safe-area-inset-bottom,0px))!important;
+    max-width:calc(100vw - 28px)!important;
+    padding:11px 13px!important;
+    border-radius:13px!important;
   }
-  .seervi-home-product-image{width:105px;height:140px}
-  .seervi-home-product-name{font-size:15px}
-  .seervi-home-product-model{font-size:8px}
-  .seervi-home-product-open{margin-top:11px;padding:8px 10px;font-size:7px}
-}
-@media(max-width:380px){
-  .seervi-home-product-card{width:84vw;grid-template-columns:96px minmax(0,1fr);gap:10px}
-  .seervi-home-product-image{width:96px;height:130px}
 }
 @media(prefers-reduced-motion:reduce){
-  .seervi-home-products-track{animation:none!important}
+  #seerviNonBlockingToast{transition:none!important}
 }
 </style>
 
@@ -6146,22 +6115,6 @@ html.seervi-light-theme .seervi-home-products-more{
  CART <span id="cartCount">0</span></button><button aria-controls="notificationModal" aria-haspopup="dialog" aria-label="Open notifications" class="notification-bell" id="notificationBell" onclick="openNotifications()" type="button">
 <span class="notification-bell-icon">🔔</span><span class="notification-unread-badge" hidden="" id="notificationUnreadBadge">0</span>
 </button></div></nav><div aria-hidden="true" class="seervi-mobile-account-menu-backdrop" id="seerviMobileAccountMenuBackdrop"></div><div aria-hidden="true" id="seerviWebSlideDrawerBackdrop"></div><aside aria-label="Seervi Trading navigation" id="seerviWebSlideDrawer"><button class="seervi-web-drawer-btn" data-action="home" type="button">Home</button><button class="seervi-web-drawer-btn" data-action="catalogue" type="button">Catalogue</button><button class="seervi-web-drawer-btn" data-action="products" type="button">Products</button><button class="seervi-web-drawer-btn" data-action="contact" type="button">Contact</button><button class="seervi-web-drawer-btn" data-action="cart" type="button">Cart</button><div class="seervi-web-drawer-divider"></div><button class="seervi-web-drawer-btn seervi-web-drawer-auth" data-action="login" type="button">Log In</button><button class="seervi-web-drawer-btn seervi-web-drawer-auth" data-action="signup" type="button">Sign Up</button><button class="seervi-web-drawer-btn seervi-web-drawer-auth" data-action="dashboard" type="button">My Dashboard</button><button class="seervi-web-drawer-btn seervi-web-drawer-auth seervi-web-drawer-settings" data-action="settings" hidden="" type="button">Settings</button><button class="seervi-web-drawer-btn seervi-web-drawer-auth seervi-web-drawer-signout" data-action="signout" type="button">Sign Out</button><div class="seervi-theme-control"><span>Appearance</span><button aria-label="Switch to light mode" aria-pressed="false" class="seervi-theme-toggle" id="seerviThemeToggle" type="button"><span class="seervi-theme-icon">☀</span><span class="seervi-theme-label">Light</span></button></div><div class="seervi-language-control"><span>Language</span><select aria-label="Select language" class="seervi-language-select" id="seerviLanguageSelect"><option value="en">English</option><option value="hi">हिन्दी</option><option value="zh">中文</option><option value="mwr">मारवाड़ी</option><option value="kn">ಕನ್ನಡ</option><option value="mr">मराठी</option><option value="gu">ગુજરાતી</option><option value="te">తెలుగు</option><option value="ta">தமிழ்</option></select></div></aside><main><section class="bw-hero" id="home"><div aria-hidden="true" class="bw-hero-image"></div><video aria-hidden="true" autoplay="" class="bw-hero-media-video" id="bwHeroVideo" loop="" muted="" playsinline="" preload="metadata"></video><button type="button" class="bw-hero-audio-toggle" id="bwHeroAudioToggle" aria-label="Unmute hero video" aria-pressed="false" onclick="seerviToggleHeroVideoAudio(event)" hidden> MUTED </button><button type="button" class="bw-hero-next-slide" id="bwHeroNextSlide" aria-label="Next hero slide" title="Next slide" onclick="seerviNextHeroSlide(event)" hidden>›</button><div class="bw-hero-wash"></div><div class="bw-hero-vignette"></div><div class="wrap bw-hero-content"><div class="bw-hero-copy"><div class="bw-kicker">SEERVI TRADING / FACTORY SOURCING &amp; IMPORT</div><h1>YOU NEED IT.<br/><span>WE SOURCE IT.</span></h1><p>We connect your requirement with suitable factories, compare sourcing options, negotiate the deal and help you start with a trial order.</p><a class="bw-cta" href="#profiles">Request a Product <span>↗</span></a></div></div><div class="bw-bottom-bar"></div></section>
-<section aria-labelledby="homeProductsTitle" class="seervi-home-products-section" id="homeProducts">
-  <div class="wrap">
-    <div class="seervi-home-products-head">
-      <div>
-        <div class="tag">SEERVI TRADING / PRODUCTS</div>
-        <h2 id="homeProductsTitle">FEATURED PRODUCTS</h2>
-      </div>
-      <p>Explore selected products from our live catalogue. Open any product to view its specifications and details.</p>
-    </div>
-    <div class="seervi-home-products-status" id="seerviHomeProductsStatus"><span class="seervi-loading-dot"></span> Loading products…</div>
-    <div class="seervi-home-products-track-wrap" hidden id="seerviHomeProductsTrackWrap">
-      <div class="seervi-home-products-track" id="seerviHomeProductsTrack"></div>
-    </div>
-    <button class="seervi-home-products-more" onclick="seerviOpenAllProductsFromHome(event)" type="button">View All Products ↗</button>
-  </div>
-</section>
 <section aria-labelledby="homeCataloguesTitle" class="seervi-home-catalogue-section" id="homeCatalogues">
 <div class="wrap">
 <div class="seervi-home-catalogue-head">
@@ -20550,133 +20503,64 @@ html.seervi-light-theme #seerviItemsModal .seervi-items-modal-card{
 </script>
 
 
-<script id="seervi-home-animated-products-script">
+<script id="seervi-unified-notification-system">
 (function(){
   'use strict';
-  const CACHE_KEY='seervi:home-featured-products:v1';
-  const CACHE_TTL=6*60*60*1000;
-  let started=false, loadPromise=null;
-
-  function esc(value){
-    if(typeof window.seerviItemsEsc==='function')return window.seerviItemsEsc(value??'');
-    return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
-  }
-  function cachedRead(){
-    try{
-      const data=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
-      return data&&Array.isArray(data.items)?data:null;
-    }catch(_){return null;}
-  }
-  function cachedWrite(items){
-    try{localStorage.setItem(CACHE_KEY,JSON.stringify({time:Date.now(),items}));}catch(_){}
-  }
-  function categoryName(item){
-    const cats=window.seerviGetPublicCatalogue?.()?.categories||[];
-    return cats.find(x=>x.id===item.categoryId)?.name||'SEERVI PRODUCTS';
-  }
-  function card(item){
-    const id=esc(item.id),name=esc(item.name||'Product'),model=esc(item.model||'');
-    const image=esc(item.imageWebpUrl||item.imageUrl||item.image||'');
-    const imageMarkup=image
-      ? `<img src="${image}" alt="${name}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="no-image" hidden>IMAGE UNAVAILABLE</span>`
-      : '<span class="no-image">PRODUCT IMAGE</span>';
-    return `<article class="seervi-home-product-card" role="button" tabindex="0" aria-label="View ${name}" onclick="window.seerviOpenHomeFeaturedProduct('${id}')">
-      <div class="seervi-home-product-image">${imageMarkup}</div>
-      <div class="seervi-home-product-info">
-        <div class="seervi-home-product-kicker">${esc(categoryName(item))} / PRODUCT</div>
-        <div class="seervi-home-product-name">${name}</div>
-        <div class="seervi-home-product-model">${model?'Model: '+model:'View product specifications and details'}</div>
-        <span class="seervi-home-product-open">View Product ↗</span>
-      </div>
-    </article>`;
-  }
-  function setSpeed(track){
-    if(!track||track.classList.contains('seervi-home-products-single'))return;
-    requestAnimationFrame(()=>{
-      const distance=Math.max(0,track.scrollWidth/2+8);
-      if(distance)track.style.animationDuration=Math.max(45,distance/18)+'s';
-    });
-  }
-  function render(items){
-    const wrap=document.getElementById('seerviHomeProductsTrackWrap');
-    const track=document.getElementById('seerviHomeProductsTrack');
-    const status=document.getElementById('seerviHomeProductsStatus');
-    if(!wrap||!track)return;
-    const valid=(Array.isArray(items)?items:[]).filter(x=>x&&x.id&&x.active!==false).slice(0,12);
-    if(!valid.length){
-      wrap.hidden=true;
-      if(status){status.hidden=false;status.textContent='No featured products are available right now.';}
-      return;
+  const icons={success:'✓',error:'!',warning:'!',info:'i'};
+  const titles={success:'Success',error:'Something went wrong',warning:'Please check',info:'Seervi Trading'};
+  let timer=null;
+  function getToast(){
+    let el=document.getElementById('seerviNonBlockingToast');
+    if(!el){
+      el=document.createElement('div');
+      el.id='seerviNonBlockingToast';
+      document.body.appendChild(el);
     }
-    const markup=valid.map(card).join('');
-    track.innerHTML=valid.length>1?markup+markup:markup;
-    track.classList.toggle('seervi-home-products-single',valid.length<=1);
-    wrap.hidden=false;
-    if(status)status.hidden=true;
-    setSpeed(track);
+    el.setAttribute('role','status');
+    el.setAttribute('aria-live','polite');
+    el.setAttribute('aria-atomic','true');
+    return el;
   }
-  window.seerviOpenHomeFeaturedProduct=function(id){
-    const item=(window.seerviGetPublicCatalogue?.()?.items||[]).find(x=>String(x.id)===String(id))
-      || window.__seerviHomeFeaturedItems?.find(x=>String(x.id)===String(id));
-    if(!item)return;
-    if(!Array.isArray(window.seerviGetPublicCatalogue?.()?.items)||!window.seerviGetPublicCatalogue().items.some(x=>String(x.id)===String(id))){
-      // Keep the shared public item array in sync so the existing detail modal can use its canonical handler.
-      try{seerviPublicItems.push(item);}catch(_){}
-    }
-    if(typeof window.seerviPublicOpenItem==='function')window.seerviPublicOpenItem(String(id));
+  function show(message,kind,duration,title){
+    const text=String(message==null?'':message).trim();
+    if(!text)return;
+    const type=Object.prototype.hasOwnProperty.call(icons,kind)?kind:'info';
+    const el=getToast();
+    el.dataset.kind=type;
+    el.replaceChildren();
+    const icon=document.createElement('span');
+    icon.className='seervi-toast-icon';
+    icon.setAttribute('aria-hidden','true');
+    icon.textContent=icons[type];
+    const copy=document.createElement('span');
+    copy.className='seervi-toast-copy';
+    const heading=document.createElement('strong');
+    heading.className='seervi-toast-title';
+    heading.textContent=title||titles[type];
+    const body=document.createElement('span');
+    body.className='seervi-toast-message';
+    body.textContent=text;
+    copy.append(heading,body);
+    el.append(icon,copy);
+    el.classList.add('show');
+    clearTimeout(timer);
+    timer=setTimeout(()=>el.classList.remove('show'),Math.max(1400,Number(duration)|| (type==='error'?3800:type==='success'?2400:3000)));
+  }
+  function inferKind(message){
+    return /(failed|failure|invalid|required|could not|cannot|not found|unavailable|error|please enter|please select|denied|revoked|temporarily)/i.test(String(message||''))?'error':'info';
+  }
+  window.seerviShowToast=function(message,kind='info',duration,title){
+    show(message,kind,duration,title);
   };
-  window.seerviOpenAllProductsFromHome=function(event){
-    if(window.innerWidth<=600 && typeof window.showMobileProducts==='function'){
-      window.showMobileProducts(event);
-      return;
-    }
-    const target=document.getElementById('profiles');
-    if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+  window.seerviToastAlert=function(message,kind){
+    show(message,kind||inferKind(message),kind==='error'?3800:3000);
   };
-  async function load(){
-    if(started||loadPromise)return loadPromise;
-    started=true;
-    const cached=cachedRead();
-    if(cached?.items?.length){
-      window.__seerviHomeFeaturedItems=cached.items;
-      render(cached.items);
-      if(Date.now()-Number(cached.time||0)<CACHE_TTL)return cached.items;
-    }
-    loadPromise=(async()=>{
-      try{
-        if(window.SeerviGlobalSettingsReady){try{await window.SeerviGlobalSettingsReady;}catch(_){}}
-        if(window.SeerviSiteSettings?.product?.show!==true){
-          const section=document.getElementById('homeProducts');
-          if(section)section.hidden=true;
-          return [];
-        }
-        if(typeof seerviPublicLoadCatalogue==='function')await seerviPublicLoadCatalogue(false);
-        const snap=await getDocs(query(collection(db,SEERVI_ITEMS_COLLECTION),where('active','==',true),limit(12)));
-        const items=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.active!==false);
-        window.__seerviHomeFeaturedItems=items;
-        cachedWrite(items);
-        render(items);
-        return items;
-      }catch(error){
-        console.warn('[Seervi] Home featured products unavailable:',error);
-        if(cached?.items?.length){render(cached.items);return cached.items;}
-        const status=document.getElementById('seerviHomeProductsStatus');
-        if(status)status.textContent='Featured products are temporarily unavailable.';
-        return [];
-      }finally{loadPromise=null;}
-    })();
-    return loadPromise;
-  }
-  function boot(){
-    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load,{once:true});
-    else load();
-  }
-  boot();
-  window.addEventListener('seervi:product-data-changed',()=>{
-    started=false;
-    loadPromise=null;
-    load();
-  });
+  window.seerviShowSaveSuccess=function(message){
+    show(message||'Saved successfully.','success',2300);
+  };
+  window.seerviShowDeleteSuccess=function(message){
+    show(message||'Deleted successfully.','success',2300);
+  };
 })();
 </script>
 
