@@ -1,3 +1,4 @@
+
 name: Build and deploy Seervi SEO product pages
 
 on:
@@ -12,8 +13,10 @@ on:
       - 'Product/**'
       - 'generate-seo-pages.mjs'
       - '.github/workflows/seervi-seo-pages.yml'
+
   schedule:
     - cron: '30 2 * * *'
+
   workflow_dispatch:
 
 permissions:
@@ -26,11 +29,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-and-deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -40,14 +41,24 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Generate static product SEO pages and sitemap
+      - name: Generate static product SEO pages
         run: node generate-seo-pages.mjs
 
       - name: Upload GitHub Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
-          path: _site
+          path: '_site'
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+        
