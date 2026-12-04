@@ -5853,108 +5853,43 @@ html.seervi-light-theme nav>.wrap>.seervi-mobile-account-menu-toggle:hover{
   }
 }
 </style>
-<style id="seervi-cart-charcoal-theme-and-count">
-/* Cart surface aligned with Seervi's charcoal/black-grey site theme. */
-.cart-drawer .cart-panel{
-  background:linear-gradient(180deg,#171c22 0%,#11161c 54%,#0c1015 100%)!important;
-  border-left:1px solid rgba(255,255,255,.10)!important;
-  box-shadow:-28px 0 72px rgba(0,0,0,.62)!important;
-  color:#e7ebee!important;
-}
-.cart-drawer .cart-head{
-  background:#171c22!important;
-  border-bottom:1px solid rgba(255,255,255,.09)!important;
-}
-.cart-drawer .cart-head h3{color:#edf1f3!important}
-.cart-drawer .cart-backdrop{background:rgba(0,0,0,.72)!important}
-.cart-drawer .cart-item{
-  background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.018))!important;
-  border-color:rgba(255,255,255,.09)!important;
-}
-.cart-drawer .cart-item:hover{border-color:rgba(255,255,255,.17)!important}
-.cart-drawer .cart-item-image{
-  background:#151a20!important;
-  border-color:rgba(255,255,255,.10)!important;
-}
-.cart-drawer .cart-footer{
-  background:linear-gradient(180deg,#14191f,#0e1217)!important;
-  border-top:1px solid rgba(255,255,255,.09)!important;
-}
-.cart-drawer .cart-admin-area,
-.cart-drawer .cart-party-selector,
-.cart-drawer .manual-quote-item-box,
-.cart-drawer .cart-pricing-box{
-  border-color:rgba(255,255,255,.10)!important;
-}
-.cart-drawer .cart-party-selector,
-.cart-drawer .manual-quote-item-box,
-.cart-drawer .cart-pricing-box{
-  background:rgba(255,255,255,.025)!important;
-}
-.cart-drawer .cart-party-select,
-.cart-drawer .manual-item-form input,
-.cart-drawer .cart-gst-rate{
-  background:#11161c!important;
-  border-color:rgba(255,255,255,.13)!important;
-  color:#e7ebee!important;
-}
-.cart-drawer .cart-grand-total strong{color:#d5dce1!important}
-.cart-drawer .whatsapp-order-btn{
-  border-color:#aeb8c0!important;
-  background:linear-gradient(135deg,#dce1e5,#aeb8c0)!important;
-  color:#11161c!important;
-  box-shadow:0 8px 22px rgba(0,0,0,.22)!important;
-}
-.cart-drawer .whatsapp-order-btn:hover{box-shadow:0 10px 26px rgba(0,0,0,.30)!important}
-.cart-drawer .cart-item-type,
-.cart-drawer .admin-section-title{color:#aeb8c0!important}
-.cart-drawer .cart-head .tag{color:#aeb8c0!important}
-.cart-drawer .cart-footer,
-.cart-drawer .cart-items,
-.cart-drawer .cart-empty{color:#c4cbd1!important}
-html.seervi-light-theme .cart-drawer .cart-panel{background:#f1f3f5!important;color:#26313a!important;border-color:#d7dde2!important}
-html.seervi-light-theme .cart-drawer .cart-head{background:#e9edf0!important;border-bottom-color:#d7dde2!important}
-html.seervi-light-theme .cart-drawer .cart-head h3{color:#26313a!important}
-html.seervi-light-theme .cart-drawer .cart-item{background:#fff!important;border-color:#dce2e7!important}
-html.seervi-light-theme .cart-drawer .cart-footer{background:#e9edf0!important;border-top-color:#d7dde2!important}
-html.seervi-light-theme .cart-drawer .cart-party-select,
-html.seervi-light-theme .cart-drawer .manual-item-form input,
-html.seervi-light-theme .cart-drawer .cart-gst-rate{background:#fff!important;color:#26313a!important;border-color:#d7dde2!important}
-html.seervi-light-theme .cart-drawer .cart-grand-total strong{color:#34424d!important}
-html.seervi-light-theme .cart-drawer .whatsapp-order-btn{background:#dfe5e9!important;color:#1b252d!important;border-color:#bdc7ce!important}
-
-/* Small live item-count badge on the mobile Cart tab. */
+<style id="seervi-mobile-cart-count-badge-style">
+/* Flipkart-style live cart quantity bubble on the mobile taskbar */
 @media(max-width:600px){
-  .mobile-bottom-bar .mobile-cart-tab{position:relative!important}
-  .mobile-bottom-bar .mobile-cart-count{
+  .mobile-bottom-bar>.mobile-cart-shortcut{
+    position:relative!important;
+    overflow:visible!important;
+  }
+  .mobile-bottom-bar>.mobile-cart-shortcut .mobile-cart-count-badge{
     position:absolute!important;
-    top:5px!important;
-    right:calc(50% - 27px)!important;
-    z-index:6!important;
-    display:flex!important;
-    align-items:center!important;
-    justify-content:center!important;
-    width:20px!important;
-    min-width:20px!important;
-    max-width:24px!important;
-    height:20px!important;
-    padding:0 2px!important;
+    top:1px!important;
+    right:clamp(7px,2vw,13px)!important;
+    z-index:5!important;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-width:19px!important;
+    height:19px!important;
+    padding:0 5px!important;
     box-sizing:border-box!important;
-    border:1.5px solid rgba(255,255,255,.92)!important;
-    border-radius:50%!important;
-    background:#ff4b55!important;
+    border:2px solid #171b20!important;
+    border-radius:999px!important;
+    background:#ef4444!important;
     color:#fff!important;
     font-family:inherit!important;
-    font-size:11px!important;
-    line-height:1!important;
+    font-size:10px!important;
     font-weight:800!important;
+    line-height:1!important;
     letter-spacing:0!important;
-    box-shadow:0 2px 7px rgba(0,0,0,.30)!important;
-    pointer-events:none!important;
+    font-variant-numeric:tabular-nums;
+    box-shadow:0 1px 4px rgba(0,0,0,.28);
+    pointer-events:none;
   }
-  .mobile-bottom-bar .mobile-cart-count[hidden]{display:none!important}
-  html.seervi-light-theme .mobile-bottom-bar .mobile-cart-count{
-    border-color:#fff!important;background:#ff4b55!important;color:#fff!important;
+  .mobile-bottom-bar>.mobile-cart-shortcut .mobile-cart-count-badge[hidden]{
+    display:none!important;
+  }
+  html.seervi-light-theme .mobile-bottom-bar>.mobile-cart-shortcut .mobile-cart-count-badge{
+    border-color:#f7f8f9!important;
   }
 }
 </style>
@@ -8531,12 +8466,6 @@ function renderCart(){
   const total = seerviCart.reduce((sum,x)=>sum+x.qty,0);
   if(countEl) countEl.textContent = total;
   if(totalEl) totalEl.textContent = total;
-  const mobileCountEl=document.getElementById('mobileCartCount');
-  if(mobileCountEl){
-    mobileCountEl.textContent=total>99?'99+':String(total);
-    mobileCountEl.hidden=total<=0;
-    mobileCountEl.setAttribute('aria-label',total+' items in cart');
-  }
 
   const gstEnabledEl=document.getElementById('gstEnabled');
   const gstRateEl=document.getElementById('gstRate');
@@ -8776,7 +8705,7 @@ document.addEventListener('keydown',function(e){
 <a href="#profiles" onclick="showMobileProducts(event)"><b>▦</b><span>PRODUCTS</span></a>
 <button aria-label="Open contact options" aria-expanded="false" aria-controls="seerviQuickContact" class="mobile-contact-plus" onclick="toggleSeerviQuickContact(event)" type="button"><b>＋</b></button>
 <button aria-label="Open catalogues" onclick="openCataloguePanel()" type="button"><b>▤</b><span>CATALOGUE</span></button>
-<button aria-label="Open cart" class="mobile-cart-tab" onclick="openCart()" type="button"><b>🛒</b><span>CART</span><span aria-live="polite" class="mobile-cart-count" hidden id="mobileCartCount">0</span></button>
+<button aria-label="Open cart" class="mobile-cart-shortcut" onclick="openCart()" type="button"><b>🛒</b><span>CART</span><span aria-label="0 items in cart" class="mobile-cart-count-badge" id="mobileCartCountBadge" hidden>0</span></button>
 </div>
 <div aria-hidden="true" class="seervi-quick-contact-backdrop" id="seerviQuickContactBackdrop" onclick="closeSeerviQuickContact()"></div>
 <div aria-label="Contact Seervi Trading" aria-hidden="true" class="seervi-quick-contact" id="seerviQuickContact" role="dialog">
@@ -20308,6 +20237,32 @@ html.seervi-light-theme #seerviItemsModal .seervi-items-modal-card{
   document.addEventListener('click',function(e){
     if(e.target.closest('[onclick*="openCart"],[data-open-cart]')) requestAnimationFrame(init);
   },{passive:true});
+})();
+</script>
+
+
+<script id="seervi-mobile-cart-count-sync">
+(function(){
+  function syncMobileCartCount(){
+    const source=document.getElementById('cartCount');
+    const badge=document.getElementById('mobileCartCountBadge');
+    if(!source||!badge)return;
+    const raw=String(source.textContent||'0').trim();
+    const count=Math.max(0,parseInt(raw.replace(/[^\d]/g,''),10)||0);
+    badge.textContent=count>99?'99+':String(count);
+    badge.setAttribute('aria-label',count+' '+(count===1?'item':'items')+' in cart');
+    badge.hidden=count===0;
+  }
+  function init(){
+    syncMobileCartCount();
+    const source=document.getElementById('cartCount');
+    if(!source||source.dataset.mobileBadgeObserver==='1')return;
+    source.dataset.mobileBadgeObserver='1';
+    new MutationObserver(syncMobileCartCount).observe(source,{childList:true,characterData:true,subtree:true});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)syncMobileCartCount();});
 })();
 </script>
 
