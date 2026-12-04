@@ -17965,11 +17965,30 @@ function seerviCatalogueSetHomeScrollSpeed(){
   const track=document.getElementById('seerviHomeCatalogueTrack');
   if(!track || track.classList.contains('seervi-home-catalogue-single'))return;
   requestAnimationFrame(()=>{
+    if(!track.isConnected || track.classList.contains('seervi-home-catalogue-single'))return;
     const distance=Math.max(0,track.scrollWidth/2+8);
     if(!distance)return;
-    // Keep the physical movement speed constant, regardless of how many PDFs are added.
-    // 18px/sec gives the same slow, continuous motion for 2 PDFs or 20 PDFs.
-    track.style.animationDuration=Math.max(45,distance/18)+'s';
+
+    // Keep the physical movement speed constant at 18 CSS px/sec.
+    // Preserve the current animation phase when catalogue data is refreshed,
+    // so a duration recalculation cannot make the track appear to jump/speed up.
+    const nextDuration=Math.max(45,distance/18);
+    const animation=track.getAnimations?.().find(a=>a.animationName==='seerviCatalogueSlide');
+    const timing=animation?.effect?.getComputedTiming?.();
+    const previousDuration=Number(timing?.duration);
+    const previousTime=Number(animation?.currentTime);
+    const progress=Number.isFinite(previousDuration)&&previousDuration>0&&Number.isFinite(previousTime)
+      ? ((previousTime%previousDuration)+previousDuration)%previousDuration/previousDuration
+      : null;
+
+    track.style.animationDuration=nextDuration+'s';
+
+    if(progress!==null){
+      requestAnimationFrame(()=>{
+        const current=track.getAnimations?.().find(a=>a.animationName==='seerviCatalogueSlide');
+        if(current)current.currentTime=progress*nextDuration*1000;
+      });
+    }
   });
 }
 function seerviCatalogueRenderPublic(){
