@@ -13,7 +13,7 @@ on:
       - 'generate-seo-pages.mjs'
       - '.github/workflows/seervi-seo-pages.yml'
   schedule:
-    - cron: '30 2 * * *'
+    - cron: '0 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -40,7 +40,7 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Generate static product SEO pages and sitemap
+      - name: Generate static product and category SEO pages
         run: node generate-seo-pages.mjs
 
       - name: Upload GitHub Pages artifact
