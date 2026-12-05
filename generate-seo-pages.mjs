@@ -150,6 +150,12 @@ function asText(value) {
   return '';
 }
 
+// Remove the factory-specific KL- prefix from customer-facing model labels.
+// Do not change product IDs or URL generation; existing product URLs must remain stable.
+function cleanModelLabel(value) {
+  return asText(value).replace(/^KL\\s*[-–—]?\\s*/i, '').trim();
+}
+
 function decodeURIComponentSafe(value) {
   try { return decodeURIComponent(value); }
   catch { return value; }
@@ -211,7 +217,7 @@ a{color:inherit}.wrap{width:min(980px,calc(100% - 32px));margin:0 auto;padding:2
 
 function productCard(item) {
   const name = asText(item.name) || asText(item.model) || 'Product';
-  const model = asText(item.model);
+  const model = cleanModelLabel(item.model);
   const image = getImages(item)[0];
   const specs = Object.entries(getSpecifications(item)).slice(0, 2).map(([k, v]) => `${k}: ${v}`).join(' · ');
   return `<a class="card" href="${htmlEscape(`${SITE_URL}${productPath(item)}`)}">${image ? `<img src="${htmlEscape(image)}" alt="${htmlEscape(name)}" loading="lazy">` : ''}<h2>${htmlEscape(name)}</h2>${model ? `<p>Model: ${htmlEscape(model)}</p>` : ''}${specs ? `<p>${htmlEscape(specs)}</p>` : ''}<p>View product details and enquiry</p></a>`;
@@ -219,7 +225,7 @@ function productCard(item) {
 
 function pageHtml(item, categoryName, subcategoryName, url, relatedProducts = []) {
   const name = asText(item.name) || asText(item.model) || 'Product';
-  const model = asText(item.model);
+  const model = cleanModelLabel(item.model);
   const hsn = asText(item.hsnCode || item.hsn);
   const description = asText(item.description);
   const specifications = getSpecifications(item);
@@ -271,15 +277,15 @@ function categoryPageHtml(category, parentCategory, products, url) {
   ];
 
   if (isProfileCategory) {
-    title = 'Aluminium LED Profiles for LED Strip Lighting | Seervi Trading';
-    description = 'Explore aluminium LED profiles for LED strip lighting from Seervi Trading. Compare available profile models, product images and listed specifications for wholesale and bulk enquiries across India.';
-    intro = 'Seervi Trading lists aluminium LED profiles used with LED strip lighting. This catalogue page brings the currently available profile models together so dealers, lighting shops, fabricators, contractors and project buyers can review product images and the specifications published for each model. Contact us to confirm the exact model, current availability, quantity and wholesale quotation.';
-    guidanceHeading = 'What to confirm when selecting an aluminium LED profile';
+    title = 'Aluminium LED Profiles for LED Strip Lights | Wholesale India | Seervi Trading';
+    description = 'Browse aluminium LED profiles and LED strip aluminium channels at Seervi Trading. Compare listed models, profile dimensions and images for wholesale enquiries across India.';
+    intro = 'Seervi Trading provides a catalogue of aluminium LED profiles for LED strip lighting applications. Buyers can compare the listed aluminium profile models, cross-section images and available dimensions before requesting a quotation. The range is presented for lighting dealers, electrical wholesalers, fabricators, contractors and project buyers looking for LED strip aluminium channels. Contact Seervi Trading with the model reference, required quantity and destination to confirm current availability and wholesale terms.';
+    guidanceHeading = 'How to choose an aluminium LED profile';
     guidance = [
-      'Check the profile model and compare its listed dimensions and specifications with your installation requirement.',
-      'Confirm that the profile is suitable for the LED strip width and the intended mounting or installation method.',
-      'Ask about the included or compatible cover, end caps and other accessories where required; do not assume these are included unless confirmed.',
-      'Share the required model and quantity with Seervi Trading to confirm current stock, packing and transport options.'
+      'Compare the profile width, height and cross-section dimensions shown for each listed model with the available installation space.',
+      'Check the internal channel width against the LED strip width; allow for the strip and any required fitting clearance.',
+      'Confirm the intended installation method and whether the selected profile requires a compatible cover, end caps or mounting accessories.',
+      'Share the exact model reference, quantity and delivery destination with Seervi Trading so availability, packing and transport options can be confirmed.'
     ];
   } else if (isStripCategory) {
     title = 'LED Strip Lights | Wholesale Enquiries | Seervi Trading';
@@ -291,7 +297,7 @@ function categoryPageHtml(category, parentCategory, products, url) {
     intro = 'Browse the LED SMPS power supplies and drivers listed in the Seervi Trading catalogue. Review the voltage, wattage and other specifications shown on each product page, and confirm electrical compatibility and availability before ordering.';
   }
 
-  const modelNames = [...new Set(products.map(item => asText(item.model) || asText(item.name)).filter(Boolean))];
+  const modelNames = [...new Set(products.map(item => cleanModelLabel(item.model) || asText(item.name)).filter(Boolean))];
   const modelSummary = modelNames.length
     ? `<p>Models currently listed in this category: ${htmlEscape(modelNames.join(', '))}.</p>`
     : '';
@@ -314,7 +320,7 @@ function categoryPageHtml(category, parentCategory, products, url) {
     }
   };
   const cards = products.map(productCard).join('');
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${htmlEscape(title)}</title><meta name="description" content="${htmlEscape(description)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="${htmlEscape(url)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Seervi Trading"><meta property="og:title" content="${htmlEscape(title)}"><meta property="og:description" content="${htmlEscape(description)}"><meta property="og:url" content="${htmlEscape(url)}"><script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>${commonStyles()}</head><body><main class="wrap"><header class="top"><a class="brand" href="${SITE_URL}/">SEERVI TRADING</a><a class="back" href="${SITE_URL}/#profiles">← Browse products</a></header><article class="panel"><nav class="crumbs"><a href="${SITE_URL}/">Home</a>${parentName ? ` / ${htmlEscape(parentName)}` : ''} / ${htmlEscape(name)}</nav><p class="category">${htmlEscape(parentName || 'Product catalogue')}</p><h1>${htmlEscape(isProfileCategory ? 'Aluminium LED Profiles' : name)}</h1><p class="description">${htmlEscape(intro)}</p>${modelSummary}<section class="details"><h2>${htmlEscape(guidanceHeading)}</h2><ul>${guidanceMarkup}</ul></section><section class="details"><h2>Available ${htmlEscape(categoryLabel)} models (${products.length})</h2><div class="cards">${cards}</div></section><section class="details"><h2>Wholesale and bulk enquiries</h2><p>Send Seervi Trading the model reference, required quantity and destination. Our team can confirm current availability, applicable specifications, quotation and transport options. Product pricing and availability should be confirmed before placing an order.</p><a class="cta" href="${SITE_URL}/#profiles">ENQUIRE / VIEW IN CATALOGUE</a></section></article><footer class="footer">Seervi Trading · Product catalogue and wholesale enquiries in India.</footer></main></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${htmlEscape(title)}</title><meta name="description" content="${htmlEscape(description)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="${htmlEscape(url)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Seervi Trading"><meta property="og:title" content="${htmlEscape(title)}"><meta property="og:description" content="${htmlEscape(description)}"><meta property="og:url" content="${htmlEscape(url)}"><script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>${commonStyles()}</head><body><main class="wrap"><header class="top"><a class="brand" href="${SITE_URL}/">SEERVI TRADING</a><a class="back" href="${SITE_URL}/#profiles">← Browse products</a></header><article class="panel"><nav class="crumbs"><a href="${SITE_URL}/">Home</a>${parentName ? ` / ${htmlEscape(parentName)}` : ''} / ${htmlEscape(name)}</nav><p class="category">${htmlEscape(parentName || 'Product catalogue')}</p><h1>${htmlEscape(isProfileCategory ? 'Aluminium LED Profiles' : name)}</h1><p class="description">${htmlEscape(intro)}</p>${modelSummary}<section class="details"><h2>${htmlEscape(guidanceHeading)}</h2><ul>${guidanceMarkup}</ul></section><section class="details"><h2>Available ${htmlEscape(categoryLabel)} models (${products.length})</h2><div class="cards">${cards}</div></section><section class="details"><h2>Aluminium LED profile buying guide</h2><h3>Which profile size should I select?</h3><p>Compare the listed cross-section dimensions with the installation space and the width of the LED strip you plan to use. Confirm the fit before ordering.</p><h3>Are covers and end caps included?</h3><p>Accessories can vary by model and order. Ask Seervi Trading to confirm exactly what is included or compatible with your selected profile.</p><h3>Can I enquire for wholesale quantities?</h3><p>Yes. Share the model reference, required quantity and destination to request a wholesale quotation and discuss transport options across India.</p></section><section class="details"><h2>Wholesale and bulk enquiries</h2><p>Send Seervi Trading the model reference, required quantity and destination. Our team can confirm current availability, applicable specifications, quotation and transport options. Product pricing and availability should be confirmed before placing an order.</p><a class="cta" href="${SITE_URL}/#profiles">ENQUIRE / VIEW IN CATALOGUE</a></section></article><footer class="footer">Seervi Trading · Product catalogue and wholesale enquiries in India.</footer></main></body></html>`;
 }
 
 function locationPageHtml(market, products, url) {
