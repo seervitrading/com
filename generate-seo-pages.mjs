@@ -255,13 +255,67 @@ ${Object.keys(specifications).length ? `<section class="details"><h2>Product spe
 function categoryPageHtml(category, parentCategory, products, url) {
   const name = asText(category.name) || 'Products';
   const parentName = asText(parentCategory?.name);
-  const title = `${name}${parentName ? ` | ${parentName}` : ''} | Seervi Trading`;
-  const description = `Explore ${name} products from Seervi Trading. View available product models, images and specifications, and enquire for wholesale supply in India.`;
-  const jsonLd = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url, mainEntity: { '@type': 'ItemList', numberOfItems: products.length, itemListElement: products.map((item, index) => ({ '@type': 'ListItem', position: index + 1, url: `${SITE_URL}${productPath(item)}`, name: asText(item.name) || asText(item.model) })) } };
-  const cards = products.map(productCard).join('');
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${htmlEscape(title)}</title><meta name="description" content="${htmlEscape(description)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="${htmlEscape(url)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Seervi Trading"><meta property="og:title" content="${htmlEscape(title)}"><meta property="og:description" content="${htmlEscape(description)}"><meta property="og:url" content="${htmlEscape(url)}"><script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>${commonStyles()}</head><body><main class="wrap"><header class="top"><a class="brand" href="${SITE_URL}/">SEERVI TRADING</a><a class="back" href="${SITE_URL}/#profiles">← Browse products</a></header><article class="panel"><nav class="crumbs"><a href="${SITE_URL}/">Home</a>${parentName ? ` / ${htmlEscape(parentName)}` : ''} / ${htmlEscape(name)}</nav><p class="category">${htmlEscape(parentName || 'Product catalogue')}</p><h1>${htmlEscape(name)}</h1><p class="description">Explore ${htmlEscape(name)} products from Seervi Trading. Compare available models and verified product specifications, then contact us for wholesale availability and quotation.</p><section class="details"><h2>Available products (${products.length})</h2><div class="cards">${cards}</div></section></article><footer class="footer">Seervi Trading · Product catalogue and wholesale enquiries in India.</footer></main></body></html>`;
-}
+  const categoryLabel = `${parentName ? `${parentName} ` : ''}${name}`.trim();
+  const isProfileCategory = /aluminium|aluminum|profile/i.test(`${name} ${parentName}`);
+  const isStripCategory = /strip/i.test(`${name} ${parentName}`);
+  const isDriverCategory = /smps|driver|power supply/i.test(`${name} ${parentName}`);
 
+  let title = `${categoryLabel} | Seervi Trading`;
+  let description = `Explore ${categoryLabel} from Seervi Trading. View available models, product images and listed specifications, and contact us for wholesale and bulk enquiries in India.`;
+  let intro = `Explore the current ${categoryLabel} catalogue from Seervi Trading. Review the listed product models, images and specifications, then contact our team to confirm availability and request a wholesale quotation.`;
+  let guidanceHeading = 'Before placing an enquiry';
+  let guidance = [
+    'Share the product model or catalogue reference you are interested in.',
+    'Confirm the required quantity and ask us to verify current availability.',
+    'Request the applicable specifications and quotation before confirming the order.'
+  ];
+
+  if (isProfileCategory) {
+    title = 'Aluminium LED Profiles for LED Strip Lighting | Seervi Trading';
+    description = 'Explore aluminium LED profiles for LED strip lighting from Seervi Trading. Compare available profile models, product images and listed specifications for wholesale and bulk enquiries across India.';
+    intro = 'Seervi Trading lists aluminium LED profiles used with LED strip lighting. This catalogue page brings the currently available profile models together so dealers, lighting shops, fabricators, contractors and project buyers can review product images and the specifications published for each model. Contact us to confirm the exact model, current availability, quantity and wholesale quotation.';
+    guidanceHeading = 'What to confirm when selecting an aluminium LED profile';
+    guidance = [
+      'Check the profile model and compare its listed dimensions and specifications with your installation requirement.',
+      'Confirm that the profile is suitable for the LED strip width and the intended mounting or installation method.',
+      'Ask about the included or compatible cover, end caps and other accessories where required; do not assume these are included unless confirmed.',
+      'Share the required model and quantity with Seervi Trading to confirm current stock, packing and transport options.'
+    ];
+  } else if (isStripCategory) {
+    title = 'LED Strip Lights | Wholesale Enquiries | Seervi Trading';
+    description = 'View LED strip light models from Seervi Trading, including available images and listed specifications. Contact us for wholesale and bulk enquiries across India.';
+    intro = 'Browse the LED strip light models currently listed in the Seervi Trading catalogue. Check each product page for its available model details and published specifications, then contact us to confirm suitability, quantity and current availability.';
+  } else if (isDriverCategory) {
+    title = 'LED SMPS Power Supplies and Drivers | Seervi Trading';
+    description = 'Explore LED SMPS power supplies and drivers listed by Seervi Trading. Review available models and specifications and enquire for wholesale quantities.';
+    intro = 'Browse the LED SMPS power supplies and drivers listed in the Seervi Trading catalogue. Review the voltage, wattage and other specifications shown on each product page, and confirm electrical compatibility and availability before ordering.';
+  }
+
+  const modelNames = [...new Set(products.map(item => asText(item.model) || asText(item.name)).filter(Boolean))];
+  const modelSummary = modelNames.length
+    ? `<p>Models currently listed in this category: ${htmlEscape(modelNames.join(', '))}.</p>`
+    : '';
+  const guidanceMarkup = guidance.map(point => `<li>${htmlEscape(point)}</li>`).join('');
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: title,
+    description,
+    url,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: products.length,
+      itemListElement: products.map((item, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        url: `${SITE_URL}${productPath(item)}`,
+        name: asText(item.name) || asText(item.model)
+      }))
+    }
+  };
+  const cards = products.map(productCard).join('');
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${htmlEscape(title)}</title><meta name="description" content="${htmlEscape(description)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="${htmlEscape(url)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Seervi Trading"><meta property="og:title" content="${htmlEscape(title)}"><meta property="og:description" content="${htmlEscape(description)}"><meta property="og:url" content="${htmlEscape(url)}"><script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>${commonStyles()}</head><body><main class="wrap"><header class="top"><a class="brand" href="${SITE_URL}/">SEERVI TRADING</a><a class="back" href="${SITE_URL}/#profiles">← Browse products</a></header><article class="panel"><nav class="crumbs"><a href="${SITE_URL}/">Home</a>${parentName ? ` / ${htmlEscape(parentName)}` : ''} / ${htmlEscape(name)}</nav><p class="category">${htmlEscape(parentName || 'Product catalogue')}</p><h1>${htmlEscape(isProfileCategory ? 'Aluminium LED Profiles' : name)}</h1><p class="description">${htmlEscape(intro)}</p>${modelSummary}<section class="details"><h2>${htmlEscape(guidanceHeading)}</h2><ul>${guidanceMarkup}</ul></section><section class="details"><h2>Available ${htmlEscape(categoryLabel)} models (${products.length})</h2><div class="cards">${cards}</div></section><section class="details"><h2>Wholesale and bulk enquiries</h2><p>Send Seervi Trading the model reference, required quantity and destination. Our team can confirm current availability, applicable specifications, quotation and transport options. Product pricing and availability should be confirmed before placing an order.</p><a class="cta" href="${SITE_URL}/#profiles">ENQUIRE / VIEW IN CATALOGUE</a></section></article><footer class="footer">Seervi Trading · Product catalogue and wholesale enquiries in India.</footer></main></body></html>`;
+}
 
 function locationPageHtml(market, products, url) {
   const city = asText(market.city);
