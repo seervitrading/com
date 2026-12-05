@@ -266,7 +266,7 @@ a{color:inherit}.wrap{width:min(980px,calc(100% - 32px));margin:0 auto;padding:2
 </head>
 <body>
 <main class="wrap">
-<header class="top"><a class="brand" href="${SITE_URL}/">SEERVI TRADING</a><a class="back" href="${SITE_URL}/#products">← Browse products</a></header>
+<header class="top"><a class="brand" href="${SITE_URL}/">SEERVI TRADING</a><a class="back" href="${SITE_URL}/#profiles">← Browse products</a></header>
 <article class="panel">
 ${categoryMarkup}
 <div class="layout">
@@ -276,7 +276,7 @@ ${imageMarkup}
 ${modelMarkup}
 ${hsnMarkup}
 ${description ? `<p class="description">${htmlEscape(description)}</p>` : ''}
-<a class="cta" href="${SITE_URL}/#products">ENQUIRE / VIEW IN CATALOGUE</a>
+<a class="cta" href="${SITE_URL}/?seerviItem=${encodeURIComponent(item.id)}&amp;seerviCategory=${encodeURIComponent(asText(item.categoryId))}#profiles">ENQUIRE / VIEW IN CATALOGUE</a>
 </div>
 </div>
 ${Object.keys(specifications).length ? `<section class="details"><h2>Product specifications</h2><table><tbody>${specRows}</tbody></table></section>` : ''}
