@@ -7,10 +7,10 @@ const OUTPUT = path.join(ROOT, '_site');
 const SITE_URL = 'https://seervitrading.in';
 const PROJECT_ID_FALLBACK = 'seervi-trading-crm';
 const PAGE_LIMIT = 5000;
+const CATEGORY_LIMIT = 1000;
 
 function fail(message) {
   console.error(`[Seervi SEO] ${message}`);
-  process.exitCode = 1;
   throw new Error(message);
 }
 
@@ -28,12 +28,9 @@ function xmlEscape(value) {
 
 function slugify(value) {
   return String(value || 'product')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 70) || 'product';
+    .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '').slice(0, 70) || 'product';
 }
 
 // Must match seerviPublicSeoIdHash() in index.html exactly.
@@ -49,6 +46,10 @@ function stableIdHash(value) {
 function productPath(item) {
   const label = item.model || item.name || 'product';
   return `/products/${slugify(label)}-${stableIdHash(item.id)}/`;
+}
+
+function categoryPath(category) {
+  return `/products/category/${slugify(category.name)}-${stableIdHash(category.id)}/`;
 }
 
 function decodeFirestoreValue(value) {
@@ -87,32 +88,21 @@ async function runPublicQuery({ apiKey, projectId, collectionId, fieldPath, valu
   const body = {
     structuredQuery: {
       from: [{ collectionId }],
-      where: {
-        fieldFilter: {
-          field: { fieldPath },
-          op: 'EQUAL',
-          value: { booleanValue: value }
-        }
-      },
+      where: { fieldFilter: { field: { fieldPath }, op: 'EQUAL', value: { booleanValue: value } } },
       limit
     }
   };
   const response = await fetch(endpoint, {
     method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      'referer': `${SITE_URL}/`
-    },
+    headers: { 'content-type': 'application/json', 'referer': `${SITE_URL}/` },
     body: JSON.stringify(body)
   });
   const raw = await response.text();
-  if (!response.ok) {
-    throw new Error(`Firestore ${collectionId} query failed (${response.status}): ${raw.slice(0, 900)}`);
-  }
+  if (!response.ok) throw new Error(`Firestore ${collectionId} query failed (${response.status}): ${raw.slice(0, 900)}`);
   let rows;
   try { rows = JSON.parse(raw); }
   catch { throw new Error(`Firestore ${collectionId} query returned invalid JSON.`); }
-  return rows.filter(row => row && row.document).map(row => documentToObject(row.document));
+  return rows.filter(row => row?.document).map(row => documentToObject(row.document));
 }
 
 function asText(value) {
@@ -122,8 +112,6 @@ function asText(value) {
   return '';
 }
 
-// Product images may be stored as full URLs or repository-relative paths
-// such as Product/Profile/Strip-Profile/1707cc-black.webp.
 function decodeURIComponentSafe(value) {
   try { return decodeURIComponent(value); }
   catch { return value; }
@@ -132,14 +120,9 @@ function decodeURIComponentSafe(value) {
 function resolveProductImageUrl(value) {
   const raw = asText(value);
   if (!raw) return '';
-
-  // Keep already absolute web URLs unchanged.
   if (/^https?:\/\//i.test(raw)) return raw;
   if (raw.startsWith('//')) return `https:${raw}`;
-
-  // Do not publish unsupported schemes (for example gs:// or javascript:).
   if (/^[a-z][a-z0-9+.-]*:/i.test(raw)) return '';
-
   const normalised = raw.replace(/\\/g, '/');
   const match = normalised.match(/^([^?#]*)([?#].*)?$/);
   const pathPart = match?.[1] || '';
@@ -147,22 +130,16 @@ function resolveProductImageUrl(value) {
   const encodedPath = pathPart.split('/').map((segment, index) =>
     index === 0 && segment === '' ? '' : encodeURIComponent(decodeURIComponentSafe(segment))
   ).join('/');
-
   try { return new URL(`${encodedPath}${suffix}`, `${SITE_URL}/`).href; }
   catch { return ''; }
 }
 
 function getImages(item) {
+  const candidates = [item.imageWebpUrl, ...(Array.isArray(item.galleryImages) ? item.galleryImages : [])];
   const images = [];
-  const candidates = [
-    item.imageWebpUrl,
-    ...(Array.isArray(item.galleryImages) ? item.galleryImages : [])
-  ];
   for (const value of candidates) {
     const image = resolveProductImageUrl(value);
-    if (image && !images.some(existing => existing.toLowerCase() === image.toLowerCase())) {
-      images.push(image);
-    }
+    if (image && !images.some(existing => existing.toLowerCase() === image.toLowerCase())) images.push(image);
   }
   return images;
 }
@@ -170,14 +147,12 @@ function getImages(item) {
 function getSpecifications(item) {
   if (!item.specifications || typeof item.specifications !== 'object' || Array.isArray(item.specifications)) return {};
   return Object.fromEntries(Object.entries(item.specifications)
-    .map(([key, value]) => [asText(key), asText(value)])
-    .filter(([key, value]) => key && value));
+    .map(([key, value]) => [asText(key), asText(value)]).filter(([key, value]) => key && value));
 }
 
 function getColourVariants(item) {
   const source = Array.isArray(item.colourVariants) ? item.colourVariants : (Array.isArray(item.variants) ? item.variants : []);
-  const names = source.map(entry => typeof entry === 'object' ? asText(entry?.name) : asText(entry)).filter(Boolean);
-  return [...new Set(names)];
+  return [...new Set(source.map(entry => typeof entry === 'object' ? asText(entry?.name) : asText(entry)).filter(Boolean))];
 }
 
 function formatUpdatedDate(item) {
@@ -187,7 +162,24 @@ function formatUpdatedDate(item) {
   return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10);
 }
 
-function pageHtml(item, categoryName, subcategoryName, url) {
+function commonStyles() {
+  return `<style>
+:root{color-scheme:dark;--bg:#0b0d10;--panel:#12171d;--line:#2a313a;--text:#f1f4f6;--muted:#a1aab4;--accent:#d9ece9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#242019 0,transparent 34%),var(--bg);color:var(--text);font:16px/1.65 Inter,Arial,sans-serif}
+a{color:inherit}.wrap{width:min(980px,calc(100% - 32px));margin:0 auto;padding:28px 0 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0 22px;border-bottom:1px solid #ffffff1a}.brand{font-size:14px;font-weight:800;letter-spacing:.13em;text-decoration:none}.back{font-size:12px;color:var(--accent);text-decoration:none;border:1px solid #ffffff30;border-radius:8px;padding:8px 12px}.panel{margin:28px 0 0;padding:clamp(18px,4vw,34px);border:1px solid #ffffff28;border-radius:20px;background:linear-gradient(145deg,#151a20,#090c10);box-shadow:0 24px 70px #0007}.category{margin:0 0 10px;color:#76c4be;font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:start}.product-image{margin:0;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;border-radius:14px;background:#f6f7f8}.product-image img{display:block;width:100%;max-height:480px;object-fit:contain}.product-image figcaption{font-size:11px;color:#68727c;margin-top:8px}.no-image{min-height:220px;display:grid;place-items:center;border:1px dashed #ffffff30;border-radius:12px;color:var(--muted)}h1{font-size:clamp(30px,5vw,48px);line-height:1.1;letter-spacing:-.035em;margin:8px 0 16px}.meta{color:var(--muted);margin:7px 0}.description{color:#d1d7dd;white-space:pre-line;margin-top:18px}.details{margin-top:24px;padding-top:20px;border-top:1px solid #ffffff16}.details h2{font-size:17px;margin:0 0 12px}.details p{margin:0;color:#d1d7dd;white-space:pre-line}.details table{width:100%;border-collapse:collapse}.details th,.details td{padding:11px 10px;border-bottom:1px solid #ffffff12;text-align:left;vertical-align:top}.details th{width:42%;font-weight:500;color:var(--muted)}.cta{display:inline-flex;margin-top:22px;padding:12px 18px;border-radius:8px;background:#f1f4f6;color:#111;text-decoration:none;font-size:12px;font-weight:800;letter-spacing:.04em}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{display:block;padding:14px;border:1px solid #ffffff20;border-radius:12px;text-decoration:none;background:#0d1217}.card img{width:100%;height:150px;object-fit:contain;background:#f6f7f8;border-radius:8px}.card h2{font-size:17px;line-height:1.3;margin:10px 0 4px}.card p{font-size:13px;color:var(--muted);margin:4px 0}.crumbs{font-size:12px;color:var(--muted);margin:0 0 14px}.crumbs a{color:var(--accent)}.footer{margin-top:26px;color:#7f8994;font-size:12px;text-align:center}
+@media(max-width:700px){.layout{grid-template-columns:1fr;gap:22px}.product-image{min-height:200px}.wrap{width:min(100% - 24px,980px)}.panel{border-radius:15px}.cards{grid-template-columns:1fr}}
+</style>`;
+}
+
+function productCard(item) {
+  const name = asText(item.name) || asText(item.model) || 'Product';
+  const model = asText(item.model);
+  const image = getImages(item)[0];
+  const specs = Object.entries(getSpecifications(item)).slice(0, 2).map(([k, v]) => `${k}: ${v}`).join(' · ');
+  return `<a class="card" href="${htmlEscape(`${SITE_URL}${productPath(item)}`)}">${image ? `<img src="${htmlEscape(image)}" alt="${htmlEscape(name)}" loading="lazy">` : ''}<h2>${htmlEscape(name)}</h2>${model ? `<p>Model: ${htmlEscape(model)}</p>` : ''}${specs ? `<p>${htmlEscape(specs)}</p>` : ''}<p>View product details and enquiry</p></a>`;
+}
+
+function pageHtml(item, categoryName, subcategoryName, url, relatedProducts = []) {
   const name = asText(item.name) || asText(item.model) || 'Product';
   const model = asText(item.model);
   const hsn = asText(item.hsnCode || item.hsn);
@@ -195,98 +187,41 @@ function pageHtml(item, categoryName, subcategoryName, url) {
   const specifications = getSpecifications(item);
   const variants = getColourVariants(item);
   const images = getImages(item);
-  const titleParts = [name, model && model.toLowerCase() !== name.toLowerCase() ? model : '', 'Seervi Trading'].filter(Boolean);
-  const title = titleParts.join(' | ').slice(0, 180);
-  const summarySource = description || [name, model ? `Model: ${model}` : '', ...Object.entries(specifications).slice(0, 3).map(([key, value]) => `${key}: ${value}`)].filter(Boolean).join('. ');
-  const metaDescription = (summarySource || `Product details and specifications for ${name} from Seervi Trading.`).replace(/\s+/g, ' ').slice(0, 300);
+  const categoryLine = [categoryName, subcategoryName].filter(Boolean).join(' / ');
+  const title = [name, model && model.toLowerCase() !== name.toLowerCase() ? model : '', categoryName, 'Seervi Trading'].filter(Boolean).join(' | ').slice(0, 180);
+  const factualSummary = [description, model ? `Model: ${model}.` : '', categoryLine ? `Category: ${categoryLine}.` : '', ...Object.entries(specifications).slice(0, 4).map(([key, value]) => `${key}: ${value}.`)].filter(Boolean).join(' ');
+  const metaDescription = (factualSummary || `View ${name} product details, specifications and wholesale enquiry options from Seervi Trading.`).replace(/\s+/g, ' ').slice(0, 300);
   const imageMarkup = images.length
-    ? `<figure class="product-image"><img src="${htmlEscape(images[0])}" alt="${htmlEscape(name)}" loading="eager" fetchpriority="high">${images.length > 1 ? `<figcaption>${images.length} product images available</figcaption>` : ''}</figure>`
+    ? `<figure class="product-image"><img src="${htmlEscape(images[0])}" alt="${htmlEscape([name, model, categoryName].filter(Boolean).join(' '))}" loading="eager" fetchpriority="high">${images.length > 1 ? `<figcaption>${images.length} product images available</figcaption>` : ''}</figure>`
     : '<div class="no-image">Product image currently unavailable</div>';
   const specRows = Object.entries(specifications).map(([key, value]) => `<tr><th scope="row">${htmlEscape(key)}</th><td>${htmlEscape(value)}</td></tr>`).join('');
-  const categoryLine = [categoryName, subcategoryName].filter(Boolean).join(' / ');
-  // These catalogue products are enquiry-led and do not publish fixed prices,
-  // customer reviews, or aggregate ratings. Do not emit Product rich-result
-  // markup that would require fabricated offers/reviews/ratings. Use WebPage
-  // metadata for indexing and keep the complete product details visible in HTML.
   const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: title,
-    description: metaDescription,
-    url,
-    ...(images.length ? {
-      primaryImageOfPage: {
-        '@type': 'ImageObject',
-        url: images[0]
-      }
-    } : {}),
-    about: {
-      '@type': 'Thing',
-      name,
-      description: metaDescription,
-      ...(model ? { identifier: model } : {}),
-      ...(categoryLine ? { disambiguatingDescription: categoryLine } : {})
-    }
+    '@context': 'https://schema.org', '@type': 'WebPage', name: title, description: metaDescription, url,
+    ...(images.length ? { primaryImageOfPage: { '@type': 'ImageObject', url: images[0] } } : {}),
+    about: { '@type': 'Thing', name, description: metaDescription, ...(model ? { identifier: model } : {}), ...(categoryLine ? { disambiguatingDescription: categoryLine } : {}) }
   };
   const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
-  const variantsMarkup = variants.length
-    ? `<section class="details"><h2>Available colour variants</h2><p>${variants.map(htmlEscape).join(' · ')}</p></section>`
-    : '';
-  const descriptionMarkup = description ? `<section class="details"><h2>Product description</h2><p>${htmlEscape(description)}</p></section>` : '';
-  const modelMarkup = model ? `<p class="meta"><strong>Model:</strong> ${htmlEscape(model)}</p>` : '';
-  const hsnMarkup = hsn ? `<p class="meta"><strong>HSN:</strong> ${htmlEscape(hsn)}</p>` : '';
+  const variantsMarkup = variants.length ? `<section class="details"><h2>Available colour variants</h2><p>${variants.map(htmlEscape).join(' · ')}</p></section>` : '';
+  const relatedMarkup = relatedProducts.length ? `<section class="details"><h2>Related products</h2><div class="cards">${relatedProducts.map(productCard).join('')}</div></section>` : '';
   const categoryMarkup = categoryLine ? `<p class="category">${htmlEscape(categoryLine)}</p>` : '';
-
+  const breadcrumbMarkup = `<nav class="crumbs"><a href="${SITE_URL}/">Home</a>${categoryLine ? ` / ${htmlEscape(categoryLine)}` : ''} / ${htmlEscape(name)}</nav>`;
   return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${htmlEscape(title)}</title>
-<meta name="description" content="${htmlEscape(metaDescription)}">
-<meta name="robots" content="index,follow,max-image-preview:large">
-<link rel="canonical" href="${htmlEscape(url)}">
-<meta property="og:type" content="product">
-<meta property="og:site_name" content="Seervi Trading">
-<meta property="og:title" content="${htmlEscape(title)}">
-<meta property="og:description" content="${htmlEscape(metaDescription)}">
-<meta property="og:url" content="${htmlEscape(url)}">
-${images[0] ? `<meta property="og:image" content="${htmlEscape(images[0])}">` : ''}
-<meta name="twitter:card" content="${images[0] ? 'summary_large_image' : 'summary'}">
-<meta name="twitter:title" content="${htmlEscape(title)}">
-<meta name="twitter:description" content="${htmlEscape(metaDescription)}">
-${images[0] ? `<meta name="twitter:image" content="${htmlEscape(images[0])}">` : ''}
-<script type="application/ld+json">${safeJsonLd}</script>
-<style>
-:root{color-scheme:dark;--bg:#0b0d10;--panel:#12171d;--line:#2a313a;--text:#f1f4f6;--muted:#a1aab4;--accent:#d9ece9}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#242019 0,transparent 34%),var(--bg);color:var(--text);font:16px/1.65 Inter,Arial,sans-serif}
-a{color:inherit}.wrap{width:min(980px,calc(100% - 32px));margin:0 auto;padding:28px 0 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0 22px;border-bottom:1px solid #ffffff1a}.brand{font-size:14px;font-weight:800;letter-spacing:.13em;text-decoration:none}.back{font-size:12px;color:var(--accent);text-decoration:none;border:1px solid #ffffff30;border-radius:8px;padding:8px 12px}.panel{margin:28px 0 0;padding:clamp(18px,4vw,34px);border:1px solid #ffffff28;border-radius:20px;background:linear-gradient(145deg,#151a20,#090c10);box-shadow:0 24px 70px #0007}.category{margin:0 0 10px;color:#76c4be;font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:start}.product-image{margin:0;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;border-radius:14px;background:#f6f7f8}.product-image img{display:block;width:100%;max-height:480px;object-fit:contain}.product-image figcaption{font-size:11px;color:#68727c;margin-top:8px}.no-image{min-height:220px;display:grid;place-items:center;border:1px dashed #ffffff30;border-radius:12px;color:var(--muted)}h1{font-size:clamp(30px,5vw,48px);line-height:1.1;letter-spacing:-.035em;margin:8px 0 16px}.meta{color:var(--muted);margin:7px 0}.description{color:#d1d7dd;white-space:pre-line;margin-top:18px}.details{margin-top:24px;padding-top:20px;border-top:1px solid #ffffff16}.details h2{font-size:17px;margin:0 0 12px}.details p{margin:0;color:#d1d7dd;white-space:pre-line}.details table{width:100%;border-collapse:collapse}.details th,.details td{padding:11px 10px;border-bottom:1px solid #ffffff12;text-align:left;vertical-align:top}.details th{width:42%;font-weight:500;color:var(--muted)}.cta{display:inline-flex;margin-top:22px;padding:12px 18px;border-radius:8px;background:#f1f4f6;color:#111;text-decoration:none;font-size:12px;font-weight:800;letter-spacing:.04em}.footer{margin-top:26px;color:#7f8994;font-size:12px;text-align:center}
-@media(max-width:700px){.layout{grid-template-columns:1fr;gap:22px}.product-image{min-height:200px}.wrap{width:min(100% - 24px,980px)}.panel{border-radius:15px}}
-</style>
-</head>
-<body>
-<main class="wrap">
-<header class="top"><a class="brand" href="${SITE_URL}/">SEERVI TRADING</a><a class="back" href="${SITE_URL}/#profiles">← Browse products</a></header>
-<article class="panel">
-${categoryMarkup}
-<div class="layout">
-${imageMarkup}
-<div>
-<h1>${htmlEscape(name)}</h1>
-${modelMarkup}
-${hsnMarkup}
-${description ? `<p class="description">${htmlEscape(description)}</p>` : ''}
-<a class="cta" href="${SITE_URL}/?seerviItem=${encodeURIComponent(item.id)}&amp;seerviCategory=${encodeURIComponent(asText(item.categoryId))}#profiles">ENQUIRE / VIEW IN CATALOGUE</a>
-</div>
-</div>
-${Object.keys(specifications).length ? `<section class="details"><h2>Product specifications</h2><table><tbody>${specRows}</tbody></table></section>` : ''}
-${variantsMarkup}
-${descriptionMarkup && !description ? descriptionMarkup : ''}
-</article>
-<footer class="footer">Product information provided by Seervi Trading. For availability and quotation, contact our team.</footer>
-</main>
-</body>
-</html>`;
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${htmlEscape(title)}</title>
+<meta name="description" content="${htmlEscape(metaDescription)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="${htmlEscape(url)}">
+<meta property="og:type" content="product"><meta property="og:site_name" content="Seervi Trading"><meta property="og:title" content="${htmlEscape(title)}"><meta property="og:description" content="${htmlEscape(metaDescription)}"><meta property="og:url" content="${htmlEscape(url)}">${images[0] ? `<meta property="og:image" content="${htmlEscape(images[0])}">` : ''}
+<meta name="twitter:card" content="${images[0] ? 'summary_large_image' : 'summary'}"><meta name="twitter:title" content="${htmlEscape(title)}"><meta name="twitter:description" content="${htmlEscape(metaDescription)}">${images[0] ? `<meta name="twitter:image" content="${htmlEscape(images[0])}">` : ''}<script type="application/ld+json">${safeJsonLd}</script>${commonStyles()}</head>
+<body><main class="wrap"><header class="top"><a class="brand" href="${SITE_URL}/">SEERVI TRADING</a><a class="back" href="${SITE_URL}/#profiles">← Browse products</a></header><article class="panel">${breadcrumbMarkup}${categoryMarkup}<div class="layout">${imageMarkup}<div><h1>${htmlEscape(name)}</h1>${model ? `<p class="meta"><strong>Model:</strong> ${htmlEscape(model)}</p>` : ''}${hsn ? `<p class="meta"><strong>HSN:</strong> ${htmlEscape(hsn)}</p>` : ''}${description ? `<p class="description">${htmlEscape(description)}</p>` : `<p class="description">View product details and verified specifications for ${htmlEscape(name)} from Seervi Trading. Contact us for availability and a wholesale quotation.</p>`}<a class="cta" href="${SITE_URL}/?seerviItem=${encodeURIComponent(item.id)}&amp;seerviCategory=${encodeURIComponent(asText(item.categoryId))}#profiles">ENQUIRE / VIEW IN CATALOGUE</a></div></div>
+${Object.keys(specifications).length ? `<section class="details"><h2>Product specifications</h2><table><tbody>${specRows}</tbody></table></section>` : ''}${variantsMarkup}${relatedMarkup}</article><footer class="footer">Product information provided by Seervi Trading. For availability and quotation, contact our team.</footer></main></body></html>`;
+}
+
+function categoryPageHtml(category, parentCategory, products, url) {
+  const name = asText(category.name) || 'Products';
+  const parentName = asText(parentCategory?.name);
+  const title = `${name}${parentName ? ` | ${parentName}` : ''} | Seervi Trading`;
+  const description = `Explore ${name} products from Seervi Trading. View available product models, images and specifications, and enquire for wholesale supply in India.`;
+  const jsonLd = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url, mainEntity: { '@type': 'ItemList', numberOfItems: products.length, itemListElement: products.map((item, index) => ({ '@type': 'ListItem', position: index + 1, url: `${SITE_URL}${productPath(item)}`, name: asText(item.name) || asText(item.model) })) } };
+  const cards = products.map(productCard).join('');
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${htmlEscape(title)}</title><meta name="description" content="${htmlEscape(description)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="${htmlEscape(url)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Seervi Trading"><meta property="og:title" content="${htmlEscape(title)}"><meta property="og:description" content="${htmlEscape(description)}"><meta property="og:url" content="${htmlEscape(url)}"><script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>${commonStyles()}</head><body><main class="wrap"><header class="top"><a class="brand" href="${SITE_URL}/">SEERVI TRADING</a><a class="back" href="${SITE_URL}/#profiles">← Browse products</a></header><article class="panel"><nav class="crumbs"><a href="${SITE_URL}/">Home</a>${parentName ? ` / ${htmlEscape(parentName)}` : ''} / ${htmlEscape(name)}</nav><p class="category">${htmlEscape(parentName || 'Product catalogue')}</p><h1>${htmlEscape(name)}</h1><p class="description">Explore ${htmlEscape(name)} products from Seervi Trading. Compare available models and verified product specifications, then contact us for wholesale availability and quotation.</p><section class="details"><h2>Available products (${products.length})</h2><div class="cards">${cards}</div></section></article><footer class="footer">Seervi Trading · Product catalogue and wholesale enquiries in India.</footer></main></body></html>`;
 }
 
 async function copyWebsiteFiles() {
@@ -295,47 +230,91 @@ async function copyWebsiteFiles() {
   const entries = await fs.readdir(ROOT, { withFileTypes: true });
   for (const entry of entries) {
     if (['.git', '.github', 'node_modules', '_site'].includes(entry.name)) continue;
-    const source = path.join(ROOT, entry.name);
-    const destination = path.join(OUTPUT, entry.name);
-    await fs.cp(source, destination, { recursive: true, force: true });
+    await fs.cp(path.join(ROOT, entry.name), path.join(OUTPUT, entry.name), { recursive: true, force: true });
   }
+}
+
+async function writePage(relativeUrl, html) {
+  const outputDir = path.join(OUTPUT, relativeUrl.replace(/^\/+|\/+$/g, ''));
+  await fs.mkdir(outputDir, { recursive: true });
+  await fs.writeFile(path.join(outputDir, 'index.html'), html, 'utf8');
 }
 
 async function main() {
   const { apiKey, projectId } = await readProjectConfig();
-  console.log(`[Seervi SEO] Reading active products from Firebase project ${projectId}.`);
+  console.log(`[Seervi SEO] Reading active products and categories from Firebase project ${projectId}.`);
   const [items, categories] = await Promise.all([
     runPublicQuery({ apiKey, projectId, collectionId: 'items', fieldPath: 'active', value: true, limit: PAGE_LIMIT }),
-    runPublicQuery({ apiKey, projectId, collectionId: 'itemCategories', fieldPath: 'active', value: true, limit: 500 })
+    runPublicQuery({ apiKey, projectId, collectionId: 'itemCategories', fieldPath: 'active', value: true, limit: CATEGORY_LIMIT })
   ]);
   if (items.length >= PAGE_LIMIT) console.warn(`[Seervi SEO] Product result limit (${PAGE_LIMIT}) reached; verify whether more active items exist.`);
-  console.log(`[Seervi SEO] Received ${items.length} active items and ${categories.length} active categories.`);
+  if (categories.length >= CATEGORY_LIMIT) console.warn(`[Seervi SEO] Category result limit (${CATEGORY_LIMIT}) reached; verify whether more active categories exist.`);
 
   const categoryById = new Map(categories.map(category => [category.id, category]));
   const products = items.filter(item => item.id && (item.name || item.model) && item.active === true);
   if (!products.length) throw new Error('No active products with a name or model were returned. Deployment stopped to avoid publishing an empty product sitemap.');
 
   await copyWebsiteFiles();
-  const sitemapUrls = [`<url><loc>${SITE_URL}/</loc></url>`];
+  const sitemapUrls = new Map();
+  const addSitemapUrl = (url, lastmod = '', images = []) => {
+    const imageXml = images.slice(0, 10).map(image => `<image:image><image:loc>${xmlEscape(image)}</image:loc></image:image>`).join('');
+    sitemapUrls.set(url, `<url><loc>${xmlEscape(url)}</loc>${lastmod ? `<lastmod>${xmlEscape(lastmod)}</lastmod>` : ''}${imageXml}</url>`);
+  };
+  addSitemapUrl(`${SITE_URL}/`);
+
+  const productsBySubcategory = new Map();
+  const productsByCategory = new Map();
+  for (const item of products) {
+    if (item.subcategoryId) {
+      if (!productsBySubcategory.has(asText(item.subcategoryId))) productsBySubcategory.set(asText(item.subcategoryId), []);
+      productsBySubcategory.get(asText(item.subcategoryId)).push(item);
+    }
+    if (item.categoryId) {
+      if (!productsByCategory.has(asText(item.categoryId))) productsByCategory.set(asText(item.categoryId), []);
+      productsByCategory.get(asText(item.categoryId)).push(item);
+    }
+  }
+
+  const categoryPages = [];
+  for (const category of categories) {
+    const categoryProducts = category.type === 'subcategory'
+      ? (productsBySubcategory.get(category.id) || [])
+      : (productsByCategory.get(category.id) || []);
+    if (!categoryProducts.length || !category.id || !category.name) continue;
+    const parent = category.type === 'subcategory' ? categoryById.get(asText(category.parentId)) : null;
+    const relativeUrl = categoryPath(category);
+    const absoluteUrl = `${SITE_URL}${relativeUrl}`;
+    await writePage(relativeUrl, categoryPageHtml(category, parent, categoryProducts, absoluteUrl));
+    addSitemapUrl(absoluteUrl, formatUpdatedDate(category));
+    categoryPages.push({ category, url: absoluteUrl, count: categoryProducts.length });
+  }
+
   const seenPaths = new Set();
   for (const item of products) {
     const relativeUrl = productPath(item);
     if (seenPaths.has(relativeUrl)) throw new Error(`Product URL collision detected: ${relativeUrl}`);
     seenPaths.add(relativeUrl);
     const absoluteUrl = `${SITE_URL}${relativeUrl}`;
-    const outputDir = path.join(OUTPUT, relativeUrl.replace(/^\/+|\/+$/g, ''));
-    await fs.mkdir(outputDir, { recursive: true });
     const category = categoryById.get(asText(item.categoryId));
     const subcategory = categoryById.get(asText(item.subcategoryId));
-    await fs.writeFile(path.join(outputDir, 'index.html'), pageHtml(item, asText(category?.name), asText(subcategory?.name), absoluteUrl), 'utf8');
-    sitemapUrls.push(`<url><loc>${xmlEscape(absoluteUrl)}</loc></url>`);
+    const relatedPool = products.filter(candidate => candidate.id !== item.id && (
+      (item.subcategoryId && candidate.subcategoryId === item.subcategoryId) ||
+      (item.categoryId && candidate.categoryId === item.categoryId)
+    ));
+    const related = relatedPool.sort((a, b) => {
+      const sameSubA = a.subcategoryId && a.subcategoryId === item.subcategoryId ? 1 : 0;
+      const sameSubB = b.subcategoryId && b.subcategoryId === item.subcategoryId ? 1 : 0;
+      return sameSubB - sameSubA;
+    }).slice(0, 6);
+    await writePage(relativeUrl, pageHtml(item, asText(category?.name), asText(subcategory?.name), absoluteUrl, related));
+    addSitemapUrl(absoluteUrl, formatUpdatedDate(item), getImages(item));
   }
 
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.map(url => `  ${url}`).join('\n')}\n</urlset>\n`;
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${[...sitemapUrls.values()].map(url => `  ${url}`).join('\n')}\n</urlset>\n`;
   await fs.writeFile(path.join(OUTPUT, 'sitemap.xml'), sitemap, 'utf8');
   await fs.writeFile(path.join(OUTPUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`, 'utf8');
-  console.log(`[Seervi SEO] Generated ${products.length} static product pages.`);
-  console.log(`[Seervi SEO] Sitemap contains ${sitemapUrls.length} URLs.`);
+  console.log(`[Seervi SEO] Generated ${products.length} product pages and ${categoryPages.length} category/subcategory pages.`);
+  console.log(`[Seervi SEO] Sitemap contains ${sitemapUrls.size} URLs, including product images.`);
 }
 
 main().catch(error => {
