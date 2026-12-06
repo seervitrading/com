@@ -6,7 +6,15 @@ on:
       - main
     paths:
       - 'index.html'
+      - '404.html'
+      - 'favicon.ico'
+      - 'icon-192.png'
+      - 'icon-512.png'
+      - 'og-image.jpg'
+      - 'manifest.json'
+      - 'robots.txt'
       - 'sitemap.xml'
+      - 'CNAME'
       - 'Catalogue/**'
       - 'Hero/**'
       - 'Product/**'
