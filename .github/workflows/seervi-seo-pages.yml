@@ -1,4 +1,4 @@
-name: Build and deploy Seervi SEO product pages
+name: Build and deploy Seervi Trading SEO pages
 
 on:
   push:
@@ -39,6 +39,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+
+      - name: Validate SEO generator syntax
+        run: node --check generate-seo-pages.mjs
 
       - name: Generate static product and category SEO pages
         run: node generate-seo-pages.mjs
