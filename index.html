@@ -20637,5 +20637,131 @@ html.seervi-light-theme #seerviItemsModal .seervi-items-modal-card{
 })();
 </script>
 
+
+<style id="seervi-contact-rainbow-burst">
+/* Mobile contact menu: upper-half rainbow burst around the existing taskbar + button.
+   Existing contact links, handlers, backdrop and accessibility state are preserved. */
+@media(max-width:600px){
+  .seervi-quick-contact{
+    left:50%!important;
+    bottom:48px!important;
+    width:min(310px,calc(100vw - 28px))!important;
+    height:174px!important;
+    padding:0!important;
+    border:0!important;
+    border-radius:0!important;
+    background:transparent!important;
+    box-shadow:none!important;
+    overflow:visible!important;
+    transform:translate(-50%,18px) scale(.94)!important;
+    transform-origin:50% 100%!important;
+    transition:opacity .22s ease,transform .28s cubic-bezier(.2,.85,.25,1),visibility .22s ease!important;
+  }
+  .seervi-quick-contact::before{
+    content:"";
+    position:absolute;
+    left:50%;
+    bottom:3px;
+    width:290px;
+    height:290px;
+    transform:translateX(-50%);
+    border-radius:50%;
+    background:conic-gradient(from 270deg at 50% 50%,
+      #ff3b30 0deg,#ff9f0a 25deg,#ffe44d 50deg,
+      #42d66b 75deg,#28b9e8 100deg,#5267ff 125deg,
+      #b34dff 150deg,#ff3b9d 175deg,transparent 180deg);
+    -webkit-mask:radial-gradient(ellipse at center,transparent 0 57%,#000 58% 65%,transparent 66%);
+    mask:radial-gradient(ellipse at center,transparent 0 57%,#000 58% 65%,transparent 66%);
+    clip-path:inset(0 0 50% 0);
+    opacity:.92;
+    filter:drop-shadow(0 0 10px rgba(116,92,255,.18));
+    pointer-events:none;
+  }
+  .seervi-quick-contact::after{
+    content:"";
+    position:absolute;
+    left:50%;
+    bottom:6px;
+    width:250px;
+    height:142px;
+    transform:translateX(-50%);
+    border-radius:250px 250px 0 0;
+    background:repeating-conic-gradient(from 250deg at 50% 100%,
+      rgba(255,255,255,0) 0deg 7deg,
+      rgba(255,255,255,.18) 7.4deg 8deg,
+      rgba(255,255,255,0) 8.4deg 14deg);
+    -webkit-mask:linear-gradient(to top,#000,transparent 88%);
+    mask:linear-gradient(to top,#000,transparent 88%);
+    opacity:.45;
+    pointer-events:none;
+  }
+  .seervi-quick-contact>a{
+    position:absolute!important;
+    z-index:2!important;
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:center!important;
+    align-items:center!important;
+    gap:4px!important;
+    width:66px!important;
+    min-height:66px!important;
+    height:66px!important;
+    padding:7px 4px!important;
+    border:1px solid rgba(255,255,255,.28)!important;
+    border-radius:50%!important;
+    background:linear-gradient(155deg,rgba(37,44,55,.98),rgba(9,13,19,.98))!important;
+    box-shadow:0 7px 18px rgba(0,0,0,.42),0 0 12px rgba(130,104,255,.14)!important;
+    color:#fff!important;
+    font-size:10px!important;
+    font-weight:700!important;
+    line-height:1!important;
+    opacity:0;
+    transform:translateY(18px) scale(.55);
+    transition:opacity .2s ease,transform .32s cubic-bezier(.18,.9,.25,1.25),box-shadow .2s ease!important;
+  }
+  .seervi-quick-contact>a:nth-child(1){left:12px;bottom:12px;}
+  .seervi-quick-contact>a:nth-child(2){left:50%;top:4px;transform:translate(-50%,18px) scale(.55);}
+  .seervi-quick-contact>a:nth-child(3){right:12px;bottom:12px;}
+  .seervi-quick-contact .sqc-icon{
+    width:27px!important;height:27px!important;
+    border-radius:50%!important;
+    display:grid!important;place-items:center!important;
+    background:rgba(255,255,255,.10)!important;
+    color:#fff!important;font-size:19px!important;
+  }
+  .seervi-quick-contact .sqc-whatsapp{color:#42df7b!important;}
+  .seervi-quick-contact[aria-hidden="false"]{
+    transform:translate(-50%,0) scale(1)!important;
+    pointer-events:auto!important;
+  }
+  .seervi-quick-contact[aria-hidden="false"]>a{
+    opacity:1;
+    transform:translateY(0) scale(1);
+  }
+  .seervi-quick-contact[aria-hidden="false"]>a:nth-child(1){transition-delay:.04s!important;}
+  .seervi-quick-contact[aria-hidden="false"]>a:nth-child(2){
+    transform:translate(-50%,0) scale(1);
+    transition-delay:.10s!important;
+  }
+  .seervi-quick-contact[aria-hidden="false"]>a:nth-child(3){transition-delay:.16s!important;}
+  .seervi-quick-contact>a:active{
+    box-shadow:0 4px 12px rgba(0,0,0,.4),0 0 18px rgba(255,255,255,.25)!important;
+  }
+  html.seervi-light-theme .seervi-quick-contact>a{
+    background:linear-gradient(155deg,rgba(255,255,255,.99),rgba(224,231,237,.99))!important;
+    border-color:rgba(60,75,90,.25)!important;
+    color:#17212b!important;
+    box-shadow:0 7px 18px rgba(30,45,55,.22)!important;
+  }
+  html.seervi-light-theme .seervi-quick-contact .sqc-icon{
+    background:rgba(25,45,60,.08)!important;
+    color:#267e79!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .seervi-quick-contact,.seervi-quick-contact>a{transition:none!important;}
+}
+</style>
+
 </body>
 </html>
