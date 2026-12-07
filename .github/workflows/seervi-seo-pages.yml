@@ -6,15 +6,8 @@ on:
       - main
     paths:
       - 'index.html'
-      - '404.html'
-      - 'favicon.ico'
-      - 'icon-192.png'
-      - 'icon-512.png'
-      - 'og-image.jpg'
-      - 'manifest.json'
-      - 'robots.txt'
       - 'sitemap.xml'
-      - 'CNAME'
+      - 'robots.txt'
       - 'Catalogue/**'
       - 'Hero/**'
       - 'Product/**'
@@ -51,8 +44,14 @@ jobs:
       - name: Validate SEO generator syntax
         run: node --check generate-seo-pages.mjs
 
-      - name: Generate static product and category SEO pages
+      - name: Generate static product, category and Pan-India destination SEO pages
         run: node generate-seo-pages.mjs
+
+      - name: Verify generated sitemap and robots file
+        run: |
+          test -s _site/sitemap.xml
+          test -s _site/robots.txt
+          grep -q 'https://seervitrading.in/sitemap.xml' _site/robots.txt
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
