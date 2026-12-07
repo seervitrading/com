@@ -19252,17 +19252,28 @@ function seerviShowSaveSuccess(message){
       var buttons=document.querySelectorAll('.bw-cta,.source-request-btn,.source-match-widget button,.seervi-footer-wa');
       buttons.forEach(function(btn){
         btn.classList.add('seervi-magnetic');
-        btn.addEventListener('pointermove',function(e){
-          var r=btn.getBoundingClientRect();
-          var x=(e.clientX-r.left-r.width/2)/r.width;
-          var y=(e.clientY-r.top-r.height/2)/r.height;
-          btn.classList.add('seervi-magnetic-active');
-          btn.style.transform='translate3d('+(x*7).toFixed(2)+'px,'+(y*5).toFixed(2)+'px,0)';
-        });
-        btn.addEventListener('pointerleave',function(){
+        var pointerX=0,pointerY=0,magneticFrame=0;
+        function resetMagnetic(){
+          if(magneticFrame){cancelAnimationFrame(magneticFrame);magneticFrame=0;}
           btn.classList.remove('seervi-magnetic-active');
           btn.style.transform='';
-        });
+        }
+        btn.addEventListener('pointermove',function(e){
+          pointerX=e.clientX;
+          pointerY=e.clientY;
+          if(magneticFrame)return;
+          magneticFrame=requestAnimationFrame(function(){
+            magneticFrame=0;
+            var r=btn.getBoundingClientRect();
+            if(!r.width || !r.height)return;
+            var x=(pointerX-r.left-r.width/2)/r.width;
+            var y=(pointerY-r.top-r.height/2)/r.height;
+            btn.classList.add('seervi-magnetic-active');
+            btn.style.transform='translate3d('+(x*7).toFixed(2)+'px,'+(y*5).toFixed(2)+'px,0)';
+          });
+        },{passive:true});
+        btn.addEventListener('pointerleave',resetMagnetic,{passive:true});
+        btn.addEventListener('pointercancel',resetMagnetic,{passive:true});
       });
     }
   }
@@ -20469,17 +20480,8 @@ html.seervi-light-theme #seerviItemsModal .seervi-items-modal-card{
 </style>
 
 <style id="seervi-backdrop-blur-performance-optimization">
-/* Reduce GPU/compositing cost on mobile while retaining subtle glass styling. */
-@media (max-width: 800px) {
-  nav, .mobile-bottom-bar, .crm-quote-view-backdrop, .crm-backdrop,
-  .cart-backdrop, .seervi-invoice-input-head, .crm-head,
-  .seervi-doc-editor-head, .seervi-invoice-input-modal,
-  .crm-delete-confirm-modal, #customerLoginModal, #partySignupModal,
-  .product-modal {
-    -webkit-backdrop-filter: blur(4px) !important;
-    backdrop-filter: blur(4px) !important;
-  }
-}
+/* Mobile blur remains disabled by seervi-mobile-rendering-optimization-v1 above.
+   Avoid re-enabling GPU-heavy backdrop filters in a later cascade layer. */
 @media (prefers-reduced-transparency: reduce) {
   nav, .mobile-bottom-bar, .crm-quote-view-backdrop, .crm-backdrop,
   .cart-backdrop, .seervi-invoice-input-head, .crm-head,
