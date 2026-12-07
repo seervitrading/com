@@ -6216,16 +6216,29 @@ body.seervi-category-page-open>nav{
     padding-right:14px;
   }
   .seervi-public-category-view .seervi-public-subcategory-slider{
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:12px;
-    overflow:visible;
-    padding:0 0 16px;
+    display:flex;
+    flex-flow:row nowrap;
+    gap:10px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    padding:2px 2px 14px;
+    margin:10px -2px 14px;
+    scroll-snap-type:x proximity;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
   }
+  .seervi-public-category-view .seervi-public-subcategory-slider::-webkit-scrollbar{display:none}
   .seervi-public-category-view .seervi-public-subcategory-card{
-    width:100%;
-    min-width:0;
-    flex:auto;
+    flex:0 0 116px;
+    width:116px;
+    min-width:116px;
+    scroll-snap-align:start;
+  }
+  .seervi-public-category-view #seerviPublicProductGrid{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:12px;
+    margin-top:10px;
   }
 }
 </style>
@@ -16966,7 +16979,9 @@ function seerviPublicHasSubcategories(){
 
 function seerviPublicSyncDrilldownView(){
   const hasSubs=seerviPublicHasSubcategories();
-  const showingProducts=!hasSubs || seerviPublicSelectedSubcategory!=='all' || seerviPublicShowingAllItems;
+  // Keep subcategory navigation and the product list visible together.
+  // Selecting a subcategory filters the products below without changing page.
+  const showingProducts=true;
   const subcategoryBar=$('seerviPublicSubcategoryBar');
   const toolbar=$('seerviPublicToolbar');
   const status=$('seerviPublicCatalogueStatus');
@@ -16979,12 +16994,12 @@ function seerviPublicSyncDrilldownView(){
 
   const pageIsOpen=seerviPublicSelectedCategory!=='all';
   document.body.classList.toggle('seervi-category-page-open',pageIsOpen);
-  if(subcategoryBar)subcategoryBar.hidden=!hasSubs || showingProducts;
+  if(subcategoryBar)subcategoryBar.hidden=!hasSubs;
   if(toolbar)toolbar.hidden=!showingProducts;
   if(status)status.hidden=!showingProducts;
   if(grid)grid.hidden=!showingProducts;
-  if(backCategories)backCategories.hidden=hasSubs && showingProducts;
-  if(backSubcategories)backSubcategories.hidden=!(hasSubs && showingProducts);
+  if(backCategories)backCategories.hidden=false;
+  if(backSubcategories)backSubcategories.hidden=true;
 
   const selectedCategory=seerviPublicCategories.find(x=>x.type==='category' && x.id===seerviPublicSelectedCategory);
   const selectedSubcategory=seerviPublicCategories.find(x=>x.type==='subcategory' && x.id===seerviPublicSelectedSubcategory);
@@ -17072,13 +17087,13 @@ seerviPublicRenderSubcategories=function(){
     ? `<img decoding="async" src="${seerviItemsEsc(categoryImage)}" alt="${seerviItemsEsc(selectedCategory?.name||'Category')}" loading="lazy" onerror="this.style.opacity='.12'">`
     : '<span>NO IMAGE</span>';
 
-  bar.innerHTML=`<button type="button" class="seervi-public-subcategory-card" onclick="seerviPublicSelectSubcategory('all')">
+  bar.innerHTML=`<button type="button" class="seervi-public-subcategory-card ${seerviPublicSelectedSubcategory==='all'?'active':''}" onclick="seerviPublicSelectSubcategory('all')">
       <div class="seervi-public-subcategory-image">${allItemsImage}</div>
       <strong>ALL ITEMS</strong>
     </button>`+
     subs.map(x=>{
       const image=seerviPublicCategoryImage(x);
-      return `<button type="button" class="seervi-public-subcategory-card" onclick="seerviPublicSelectSubcategory('${seerviItemsEsc(x.id)}')" aria-label="Open ${seerviItemsEsc(x.name)}">
+      return `<button type="button" class="seervi-public-subcategory-card ${seerviPublicSelectedSubcategory===x.id?'active':''}" onclick="seerviPublicSelectSubcategory('${seerviItemsEsc(x.id)}')" aria-label="Open ${seerviItemsEsc(x.name)}">
         <div class="seervi-public-subcategory-image">${image
           ? `<img decoding="async" src="${seerviItemsEsc(image)}" alt="${seerviItemsEsc(x.name)}" loading="lazy" onerror="this.style.opacity='.12'">`
           : '<span>NO IMAGE</span>'}</div>
