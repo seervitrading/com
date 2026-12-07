@@ -20729,5 +20729,60 @@ html.seervi-light-theme #seerviItemsModal .seervi-items-modal-card{
 }
 </style>
 
+
+<style id="seervi-remove-taskbar-and-brand-underlines">
+/* Remove only the decorative active-item and mobile brand underline indicators. */
+@media(max-width:600px){
+  .mobile-bottom-bar a::after,
+  .mobile-bottom-bar button::after,
+  .mobile-bottom-bar a.active::after,
+  .mobile-bottom-bar button.active::after{
+    content:none!important;
+    display:none!important;
+    width:0!important;
+    height:0!important;
+    box-shadow:none!important;
+    animation:none!important;
+  }
+  nav>.wrap>.seervi-mobile-topbar-brand::after{
+    content:none!important;
+    display:none!important;
+    width:0!important;
+    height:0!important;
+    background:none!important;
+    box-shadow:none!important;
+  }
+}
+</style>
+
+
+<style id="seervi-topbar-scroll-glass-effect">
+/* Mobile glass topbar: scrolling content softly blurs beneath the fixed header. */
+@media(max-width:600px){
+  nav{
+    background:rgba(8,10,13,.70)!important;
+    -webkit-backdrop-filter:blur(15px) saturate(1.18)!important;
+    backdrop-filter:blur(15px) saturate(1.18)!important;
+    border-bottom:1px solid rgba(210,218,225,.07)!important;
+    box-shadow:0 8px 24px rgba(0,0,0,.12)!important;
+    isolation:isolate!important;
+  }
+  nav>.wrap{position:relative!important;z-index:1!important;}
+  html.seervi-light-theme nav{
+    background:rgba(245,247,249,.74)!important;
+    -webkit-backdrop-filter:blur(15px) saturate(1.12)!important;
+    backdrop-filter:blur(15px) saturate(1.12)!important;
+    border-bottom-color:rgba(45,55,65,.09)!important;
+    box-shadow:0 8px 24px rgba(30,40,50,.08)!important;
+  }
+}
+@media(prefers-reduced-transparency:reduce){
+  @media(max-width:600px){
+    nav{background:rgba(8,10,13,.94)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
+    html.seervi-light-theme nav{background:rgba(245,247,249,.96)!important;}
+  }
+}
+</style>
+
 </body>
 </html>
