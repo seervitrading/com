@@ -16943,6 +16943,9 @@ seerviPublicSelectCategory=async function(categoryId){
   seerviPublicStopCategoryListeners(nextCategoryId==='all'?'':nextCategoryId);
   seerviPublicSelectedCategory=nextCategoryId;
   seerviPublicSelectedSubcategory='all';
+  // On phones, open the selected mother category as a dedicated full-screen view.
+  document.body.classList.toggle('seervi-public-category-fullscreen',
+    nextCategoryId!=='all' && window.innerWidth<=600);
   seerviPublicSearchQuery='';
   const search=$('seerviPublicSearch');
   if(search)search.value='';
@@ -16971,12 +16974,16 @@ seerviPublicSelectCategory=async function(categoryId){
 
   if(seerviPublicSelectedCategory!=='all'){
     const view=$('seerviPublicCategoryView');
-    if(view)view.scrollIntoView({block:'start',behavior:'smooth'});
+    if(view){
+      if(window.innerWidth<=600)view.scrollTop=0;
+      else view.scrollIntoView({block:'start',behavior:'smooth'});
+    }
   }
 }
 
 function seerviPublicBackToCategories(){
   seerviPublicStopCategoryListeners();
+  document.body.classList.remove('seervi-public-category-fullscreen');
   seerviPublicSelectedCategory='all';
   seerviPublicSelectedSubcategory='all';
   seerviPublicSearchQuery='';
@@ -21074,6 +21081,53 @@ html.seervi-light-theme #customerDashboardView .customer-password-toggle{color:#
   nav .nav-dashboard-slot .top-account-actions #bwNavDashboard::before{
     content:none!important;display:none!important;
   }
+}
+</style>
+
+
+<style id="seervi-mobile-category-fullscreen-fix">
+/* Mobile: a selected mother category becomes its own scrollable full-page screen.
+   The existing bottom taskbar stays above it; desktop category layout is unchanged. */
+@media(max-width:600px){
+  body.seervi-public-category-fullscreen{
+    overflow:hidden!important;
+    overscroll-behavior:none!important;
+  }
+  body.seervi-public-category-fullscreen #seerviPublicCategoryBar{
+    display:none!important;
+  }
+  body.seervi-public-category-fullscreen #seerviPublicCategoryView:not([hidden]){
+    position:fixed!important;
+    inset:0!important;
+    z-index:9990!important;
+    display:block!important;
+    width:100%!important;
+    height:100vh!important;
+    height:100dvh!important;
+    max-height:100vh!important;
+    max-height:100dvh!important;
+    margin:0!important;
+    padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(92px + env(safe-area-inset-bottom,0px))!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+    background:#0b0d10!important;
+    box-sizing:border-box!important;
+  }
+  body.seervi-public-category-fullscreen #seerviPublicCategoryView .seervi-public-category-view-head{
+    gap:12px!important;
+    margin-bottom:18px!important;
+  }
+  body.seervi-public-category-fullscreen #seerviPublicCategoryView .seervi-public-category-view-head>button{
+    flex:0 0 auto!important;
+  }
+  body.seervi-public-category-fullscreen #seerviPublicCategoryView .seervi-public-toolbar{
+    margin-top:14px!important;
+  }
+}
+@media(min-width:601px){
+  body.seervi-public-category-fullscreen{overflow:auto!important}
 }
 </style>
 
