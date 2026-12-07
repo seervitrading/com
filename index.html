@@ -6437,7 +6437,7 @@ html.seervi-light-theme #seerviNonBlockingToast .seervi-toast-message{color:#4d5
 </div>
 </div>
 <div aria-hidden="true" aria-live="polite" class="notification-floating-toast" id="notificationFloatingToast"></div>
-<div aria-hidden="true" class="crm-modal" id="customerLoginModal"><div class="crm-backdrop" onclick="closeCustomerLogin()"></div><div aria-labelledby="customerPortalTitle" aria-modal="true" class="crm-panel customer-portal-panel" role="dialog"><div class="customer-auth-visual"><div class="customer-auth-visual-kicker">SEERVI TRADING / GLOBAL SUPPLY</div><div class="customer-auth-visual-title">QUALITY<br/><span>BEYOND STANDARDS.</span></div><div class="customer-auth-visual-copy">Trusted sourcing. Quality-focused supply. Built for professional business requirements.</div><div class="customer-auth-visual-mark">S</div></div><div class="crm-head"><div><div class="crm-kicker">SEERVI TRADING / SECURE LOGIN</div><h3 id="customerPortalTitle">Login</h3><div class="crm-auth-status" id="customerAuthStatus">Admin and customers can log in here. You will be taken to your own dashboard.</div></div><button aria-label="Back to previous page" class="crm-secondary seervi-universal-back" onclick="closeCustomerLogin()" type="button">← BACK</button></div><div class="crm-login" id="customerLoginView"><div class="crm-login-grid"><input autocomplete="username" id="customerLoginEmail" placeholder="Email" type="email"/><input autocomplete="current-password" id="customerLoginPassword" placeholder="Password" type="password"/></div><button class="crm-primary" onclick="customerSignIn()" type="button">LOGIN</button><div class="customer-login-actions"><button class="customer-forgot" onclick="sendSeerviPasswordReset('customer')" type="button">FORGOT PASSWORD?</button></div><div class="crm-error" id="customerLoginError"></div><div class="customer-login-help">Don't have an account? <button onclick="closeCustomerLogin();openPartySignup();" type="button">SIGN UP</button></div></div><div class="customer-dashboard" hidden="" id="customerDashboardView"><div class="customer-dashboard-head"><div><div class="crm-section-title">WELCOME</div><h4 id="customerWelcomeName">Customer</h4><div class="crm-auth-status" id="customerWelcomeMeta"></div></div><div style="display:flex;gap:6px;align-items:center"><button class="crm-secondary customer-dashboard-refresh" onclick="customerRefreshDashboard()" type="button">↻ REFRESH</button></div></div><div class="customer-dashboard-summary" hidden="" id="customerDashboardSummary"></div><div class="customer-profile-card" id="customerProfileCard"></div><div class="customer-portal-tabs"><button class="customer-tab active" onclick="customerPortalTab('quotes')" type="button">MY ORDER</button><button class="customer-tab" onclick="customerPortalTab('ledger')" type="button">MY LEDGER</button><button class="customer-tab" onclick="customerPortalTab('rates')" type="button">RATE HISTORY</button></div><div class="customer-portal-list" id="customerQuotesList"></div><div class="customer-portal-list" hidden="" id="customerRatesList"></div><div class="customer-portal-list" hidden="" id="customerLedgerList"></div><div class="customer-profile-edit" hidden="" id="customerProfileEdit"></div></div></div></div>
+<div aria-hidden="true" class="crm-modal" id="customerLoginModal"><div class="crm-backdrop" onclick="closeCustomerLogin()"></div><div aria-labelledby="customerPortalTitle" aria-modal="true" class="crm-panel customer-portal-panel" role="dialog"><div class="customer-auth-visual"><div class="customer-auth-visual-kicker">SEERVI TRADING / GLOBAL SUPPLY</div><div class="customer-auth-visual-title">QUALITY<br/><span>BEYOND STANDARDS.</span></div><div class="customer-auth-visual-copy">Trusted sourcing. Quality-focused supply. Built for professional business requirements.</div><div class="customer-auth-visual-mark">S</div></div><div class="crm-head"><div><div class="crm-kicker">SEERVI TRADING / SECURE LOGIN</div><h3 id="customerPortalTitle">Login</h3><div class="crm-auth-status" id="customerAuthStatus">Admin and customers can log in here. You will be taken to your own dashboard.</div></div><button aria-label="Back to previous page" class="crm-secondary seervi-universal-back" onclick="closeCustomerLogin()" type="button">← BACK</button></div><div class="crm-login" id="customerLoginView"><div class="crm-login-grid"><input autocomplete="username" id="customerLoginEmail" placeholder="Email" type="email"/><input autocomplete="current-password" id="customerLoginPassword" placeholder="Password" type="password"/></div><button class="crm-primary" onclick="customerSignIn()" type="button">LOGIN</button><div class="customer-login-actions"><button class="customer-forgot" onclick="sendSeerviPasswordReset('customer')" type="button">FORGOT PASSWORD?</button></div><div class="crm-error" id="customerLoginError"></div><div class="customer-login-help">Don't have an account? <button onclick="closeCustomerLogin();openPartySignup();" type="button">SIGN UP</button></div></div><div class="customer-dashboard" hidden="" id="customerDashboardView"><div class="customer-dashboard-head"><div><div class="crm-section-title">WELCOME</div><h4 id="customerWelcomeName">Customer</h4><div class="crm-auth-status" id="customerWelcomeMeta"></div></div><div class="customer-dashboard-head-actions" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="crm-secondary customer-dashboard-back" type="button" onclick="closeCustomerLogin()">← BACK</button><button class="crm-secondary customer-dashboard-refresh" onclick="customerRefreshDashboard()" type="button">↻ REFRESH</button></div></div><div class="customer-dashboard-summary" hidden="" id="customerDashboardSummary"></div><div class="customer-profile-card" id="customerProfileCard"></div><div class="customer-portal-tabs"><button class="customer-tab active" onclick="customerPortalTab('quotes')" type="button">MY ORDER</button><button class="customer-tab" onclick="customerPortalTab('ledger')" type="button">MY LEDGER</button><button class="customer-tab" onclick="customerPortalTab('rates')" type="button">RATE HISTORY</button></div><div class="customer-portal-list" id="customerQuotesList"></div><div class="customer-portal-list" hidden="" id="customerRatesList"></div><div class="customer-portal-list" hidden="" id="customerLedgerList"></div><div class="customer-profile-edit" hidden="" id="customerProfileEdit"></div></div></div></div>
 <div aria-hidden="true" class="seervi-invoice-input-modal" id="seerviInvoiceInputModal">
 <div class="crm-backdrop" onclick="seerviCloseInvoiceInputModal(true)"></div>
 <div aria-labelledby="seerviInvoiceInputTitle" aria-modal="true" class="seervi-invoice-input-card" role="dialog">
@@ -20974,6 +20974,38 @@ html.seervi-light-theme #customerDashboardView .customer-password-toggle{color:#
 .customer-profile-page-head{display:flex;align-items:center;justify-content:space-between;gap:16px;}
 .customer-profile-back{flex:0 0 auto;min-width:110px;}
 @media(max-width:600px){.customer-profile-page-head{align-items:flex-start;flex-wrap:wrap}.customer-profile-back{margin-left:auto;}}
+</style>
+
+<style id="seervi-profile-row-alignment-final">
+/* Keep Profile and My Dashboard on the exact same drawer grid. */
+#seerviWebSlideDrawer .seervi-web-drawer-profile,
+#seerviWebSlideDrawer .seervi-web-drawer-dashboard{
+  box-sizing:border-box!important;width:100%!important;margin:3px 0!important;
+  padding:0 15px!important;transform:none!important;
+  display:flex!important;flex-direction:row!important;
+  align-items:center!important;justify-content:flex-start!important;
+  gap:14px!important;text-align:left!important;
+}
+#seerviWebSlideDrawer .seervi-web-drawer-profile .seervi-profile-nav-icon,
+#seerviWebSlideDrawer .seervi-web-drawer-dashboard .seervi-profile-nav-icon{
+  margin:0!important;width:24px!important;height:24px!important;
+  min-width:24px!important;flex:0 0 24px!important;
+}
+#seerviWebSlideDrawer .seervi-web-drawer-profile>span:last-child,
+#seerviWebSlideDrawer .seervi-web-drawer-dashboard>span:last-child{
+  margin:0!important;padding:0!important;text-align:left!important;
+}
+#customerDashboardView .customer-dashboard-head-actions{
+  display:flex!important;align-items:center!important;justify-content:flex-end!important;
+  gap:6px!important;flex-wrap:wrap!important;
+}
+#customerDashboardView .customer-dashboard-back{
+  min-height:32px!important;padding:0 11px!important;white-space:nowrap!important;
+}
+@media(max-width:600px){
+  #customerDashboardView .customer-dashboard-head-actions{gap:5px!important}
+  #customerDashboardView .customer-dashboard-back{font-size:8px!important}
+}
 </style>
 </body>
 </html>
