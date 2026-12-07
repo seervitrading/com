@@ -9367,23 +9367,44 @@ window.SeerviAssets=window.SeerviAssets||{};
     if(ready())return Promise.resolve();
     if(cache[key])return cache[key];
     cache[key]=new Promise((resolve,reject)=>{
-      const existing=document.querySelector(`script[data-seervi-lib="${key}"]`);
-      if(existing){
-        existing.addEventListener('load',()=>ready()?resolve():reject(new Error(key+' library loaded but is unavailable.')), {once:true});
-        existing.addEventListener('error',()=>reject(new Error('Unable to load '+key+' library.')), {once:true});
+      let script=document.querySelector(`script[data-seervi-lib="${key}"]`);
+      if(script && script.dataset.seerviLoaded==='true' && !ready()){
+        script.remove();script=null;
+      }
+      const finish=()=>{
+        if(ready()){
+          if(script)script.dataset.seerviLoaded='true';
+          resolve();
+        }else{
+          script?.remove();
+          reject(new Error(key+' library loaded but is unavailable.'));
+        }
+      };
+      if(script){
+        if(ready()){resolve();return;}
+        script.addEventListener('load',finish,{once:true});
+        script.addEventListener('error',()=>{script.remove();reject(new Error('Unable to load '+key+' library.'));},{once:true});
         return;
       }
-      const script=document.createElement('script');
+      script=document.createElement('script');
       script.src=src;
       script.async=true;
       script.dataset.seerviLib=key;
-      script.onload=()=>ready()?resolve():reject(new Error(key+' library loaded but is unavailable.'));
-      script.onerror=()=>reject(new Error('Unable to load '+key+' library. Please check your internet connection.'));
+      script.onload=finish;
+      script.onerror=()=>{script.remove();reject(new Error('Unable to load '+key+' library.'));};
       document.head.appendChild(script);
-    });
+    }).catch(error=>{delete cache[key];throw error;});
     return cache[key];
   };
-  window.SeerviAssets.ensurePdf=()=>load('jspdf','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>!!(window.jspdf&&window.jspdf.jsPDF));
+  window.SeerviAssets.ensurePdf=async()=>{
+    const ready=()=>!!(window.jspdf&&window.jspdf.jsPDF);
+    if(ready())return;
+    try{
+      await load('jspdf','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',ready);
+    }catch(primaryError){
+      await load('jspdf','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',ready);
+    }
+  };
   window.SeerviAssets.ensureXlsx=()=>load('xlsx','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',()=>typeof window.XLSX!=='undefined');
   window.SeerviAssets.ensureQr=()=>load('qrious','https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js',()=>typeof window.QRious==='function');
 })();
@@ -10685,6 +10706,7 @@ window.customerViewQuote=function(id){
   const rows=(q.items||[]).map((item,i)=>`<tr><td>${i+1}</td><td>${esc(item.model||item.name||'Item')}</td><td>${esc(item.spec||'—')}</td><td>${esc(seerviQuotationItemColour(item)||'—')}</td><td class="num">${Number(item.qty||0)}</td><td class="num">${money(item.rate)}</td><td class="num">${money(item.amount ?? Number(item.qty||0)*Number(item.rate||0))}</td></tr>`).join('');
   body.innerHTML=`<div class="crm-qv-customer"><div class="crm-qv-box"><small>Party</small><strong>${esc(party.company||party.name||'—')}</strong></div><div class="crm-qv-box"><small>Contact</small><strong>${esc(party.name||party.phone||'—')}</strong></div><div class="crm-qv-box"><small>City</small><strong>${esc(party.city||'—')}</strong></div></div><table class="crm-qv-table"><thead><tr><th>#</th><th>Product / Model</th><th>Spec</th><th>Colour</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody>${rows||'<tr><td colspan="7">No items in this quotation.</td></tr>'}</tbody></table><div class="crm-qv-totals"><div class="crm-qv-total"><span>Subtotal</span><strong>${money(q.subtotal)}</strong></div>${q.gstEnabled?`<div class="crm-qv-total"><span>GST (${Number(q.gstRate||0)}%)</span><strong>${money(q.gst)}</strong></div>`:''}<div class="crm-qv-total"><span>Round Off</span><strong>${money(seerviRoundOff(Number(q.grandTotal ?? Number(q.subtotal||0)+Number(q.gst||0))))}</strong></div><div class="crm-qv-total crm-qv-grand"><span>Grand Total</span><strong>${money(seerviRoundedTotal(Number(q.grandTotal ?? Number(q.subtotal||0)+Number(q.gst||0))))}</strong></div></div>`;
   if(statusBar)statusBar.hidden=true;
+  const customerBack=$('crmCustomerQuoteBack');if(customerBack)customerBack.hidden=false;
   dl.textContent='DOWNLOAD PDF';dl.onclick=()=>customerDownloadQuote(id);
   const m=$('crmQuoteViewModal');m?.classList.add('show');m?.setAttribute('aria-hidden','false');
 };
@@ -12438,6 +12460,7 @@ window.crmDownloadPartyLedger=async function(){
 
 window.crmCloseQuoteView=function(){
   if($('crmQuoteViewStatusBar')) $('crmQuoteViewStatusBar').hidden=false;
+  const customerBack=$('crmCustomerQuoteBack');if(customerBack)customerBack.hidden=true;
   const dl=$('crmQuoteViewDownload');
   if(dl){dl.textContent='DOWNLOAD PDF';dl.onclick=null;}
   const m=$('crmQuoteViewModal');
@@ -12478,6 +12501,7 @@ window.crmSaveQuoteStatus=async function(){
 
 window.crmViewQuote=function(id){
   if($('crmQuoteViewStatusBar')) $('crmQuoteViewStatusBar').hidden=false;
+  const customerBack=$('crmCustomerQuoteBack');if(customerBack)customerBack.hidden=true;
   const q=adminGlobalQuotes.find(x=>x.id===id) || crmQuotes.find(x=>x.id===id);
   if(!q){seerviToastAlert('Quotation not found. Refresh the Admin Panel.');return;}
 
@@ -12777,7 +12801,7 @@ window.crmDownloadQuote=async function(id){
     doc.save(filename);
   }catch(e){
     console.error('Saved quotation PDF error:',e);
-    seerviToastAlert('Could not generate the quotation PDF. Please try again.');
+    seerviToastAlert('Could not generate the quotation PDF: '+(e?.message||'Please try again.'));
   }
 };
 
@@ -12787,12 +12811,11 @@ window.customerDownloadQuote=async function(id){
 
   const party=customerParty || q.customer || {};
 
-  if(!window.jspdf || !window.jspdf.jsPDF){
-    seerviToastAlert('PDF engine is not available. Please check your internet connection and try again.');
-    return;
-  }
-
   try{
+    // Customer quotations must load the same lazy PDF engine used by Cart/Admin.
+    // Try the primary CDN and the built-in fallback before reporting failure.
+    await window.SeerviAssets.ensurePdf();
+    if(!window.jspdf || !window.jspdf.jsPDF) throw new Error('PDF library did not initialize.');
     const {jsPDF}=window.jspdf;
     const doc=new jsPDF({unit:'mm',format:'a4'});
     const W=210,H=297;
@@ -18566,7 +18589,7 @@ seerviWrapActivity('saveCustomerCartRequest','quotations','quotation_requested',
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
-</script><div aria-hidden="true" class="crm-quote-view-modal" id="crmPartyLedgerViewModal"><div class="crm-quote-view-backdrop" onclick="crmClosePartyLedgerView()"></div><div aria-labelledby="crmPartyLedgerViewTitle" aria-modal="true" class="crm-quote-view-card crm-party-ledger-view-card" role="dialog"><div class="crm-quote-view-head"><div><div class="crm-kicker">PARTY LEDGER</div><h3 id="crmPartyLedgerViewTitle">Party Ledger</h3><div class="crm-quote-view-meta" id="crmPartyLedgerViewMeta"></div></div><button class="crm-close" onclick="crmClosePartyLedgerView()" type="button">×</button></div><div class="crm-ledger-view-toolbar"><div class="crm-ledger-filter-group"><button class="crm-ledger-filter active" data-range="all" onclick="crmSetPartyLedgerFilter('all')" type="button">ALL</button><button class="crm-ledger-filter" data-range="weekly" onclick="crmSetPartyLedgerFilter('weekly')" type="button">WEEKLY</button><button class="crm-ledger-filter" data-range="monthly" onclick="crmSetPartyLedgerFilter('monthly')" type="button">MONTHLY</button><button class="crm-ledger-filter" data-range="quarterly" onclick="crmSetPartyLedgerFilter('quarterly')" type="button">QUARTERLY</button><button class="crm-ledger-filter" data-range="yearly" onclick="crmSetPartyLedgerFilter('yearly')" type="button">YEARLY</button></div><button class="crm-primary small" id="crmPartyLedgerDownload" onclick="crmDownloadPartyLedger()" type="button">DOWNLOAD LEDGER</button></div><div class="crm-quote-view-body" id="crmPartyLedgerViewBody"></div></div></div><div aria-hidden="true" class="crm-quote-view-modal" id="crmQuoteViewModal"><div class="crm-quote-view-backdrop" onclick="crmCloseQuoteView()"></div><div aria-labelledby="crmQuoteViewTitle" aria-modal="true" class="crm-quote-view-card" role="dialog"><div class="crm-quote-view-head"><div><div class="crm-kicker">QUOTATION VIEW</div><h3 id="crmQuoteViewTitle">Quotation</h3><div class="crm-quote-view-meta" id="crmQuoteViewMeta"></div></div><button class="crm-close" onclick="crmCloseQuoteView()" type="button">×</button></div><div class="crm-quote-status-bar" id="crmQuoteViewStatusBar"><span>STATUS</span><select id="crmQuoteViewStatus"><option value="saved">SAVED</option><option value="sent">SENT</option><option value="confirmed">CONFIRMED</option><option value="cancelled">CANCELLED</option></select><button class="crm-secondary small" onclick="crmSaveQuoteStatus()" type="button">SAVE STATUS</button></div><div class="crm-quote-view-body" id="crmQuoteViewBody"></div><div class="crm-quote-view-actions"><button class="crm-secondary" onclick="crmCloseQuoteView()" type="button">CLOSE</button><button class="crm-primary" id="crmQuoteViewDownload" type="button">DOWNLOAD PDF</button></div></div></div><div aria-hidden="true" class="crm-modal" id="seerviActivityModal"><div class="crm-backdrop" onclick="closeAdminActivity()"></div><div aria-labelledby="seerviActivityTitle" aria-modal="true" class="crm-panel seervi-activity-panel" role="dialog"><div class="crm-head"><div><div class="crm-kicker">SEERVI TRADING / ACTIVITY</div><h3 id="seerviActivityTitle">Activity Log</h3><div class="crm-auth-status">Meaningful updates from admin, customers and website guests.</div></div><button class="crm-secondary admin-universal-back" onclick="seerviAdminBackToPrevious()" type="button">← BACK</button></div><div class="seervi-activity-toolbar"><div class="seervi-activity-filters"><button class="seervi-activity-filter active" data-activity-filter="all" onclick="seerviActivityFilter('all')" type="button">ALL</button><button class="seervi-activity-filter" data-activity-filter="admin" onclick="seerviActivityFilter('admin')" type="button">ADMIN</button><button class="seervi-activity-filter" data-activity-filter="customer" onclick="seerviActivityFilter('customer')" type="button">CUSTOMER</button><button class="seervi-activity-filter" data-activity-filter="guest" onclick="seerviActivityFilter('guest')" type="button">GUEST</button></div><button class="crm-secondary small" onclick="loadAdminActivity()" type="button">↻ REFRESH</button></div><div id="seerviActivityAnalytics" style="display:none;margin:12px 0 14px;padding:14px;border:1px solid #ffffff18;border-radius:12px;background:#0d1116"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><div style="font-size:10px;letter-spacing:.14em;color:#3fa7a3;font-weight:900">WEBSITE ANALYTICS</div><div style="margin-top:5px;color:#8f99a4;font-size:11px">Live site visitor counter — sessions recorded directly by Seervi Trading.</div></div><button class="crm-secondary small" onclick="window.open('https://analytics.google.com/','_blank','noopener')" type="button">OPEN GOOGLE ANALYTICS ↗</button></div><div class="seervi-visitor-stats" id="seerviVisitorStats"><div class="seervi-visitor-stat"><span>TODAY</span><strong id="seerviVisitorsToday">—</strong></div><div class="seervi-visitor-stat"><span>7 DAYS</span><strong id="seerviVisitors7">—</strong></div><div class="seervi-visitor-stat"><span>30 DAYS</span><strong id="seerviVisitors30">—</strong></div><div class="seervi-visitor-stat"><span>ALL TIME</span><strong id="seerviVisitorsTotal">—</strong></div></div><div id="seerviVisitorStatsStatus" style="margin-top:9px;color:#7f8994;font-size:10px"></div></div><div class="crm-muted" id="seerviActivityStatus"></div><div class="seervi-activity-list" id="seerviActivityList"></div></div></div>
+</script><div aria-hidden="true" class="crm-quote-view-modal" id="crmPartyLedgerViewModal"><div class="crm-quote-view-backdrop" onclick="crmClosePartyLedgerView()"></div><div aria-labelledby="crmPartyLedgerViewTitle" aria-modal="true" class="crm-quote-view-card crm-party-ledger-view-card" role="dialog"><div class="crm-quote-view-head"><div><div class="crm-kicker">PARTY LEDGER</div><h3 id="crmPartyLedgerViewTitle">Party Ledger</h3><div class="crm-quote-view-meta" id="crmPartyLedgerViewMeta"></div></div><button class="crm-close" onclick="crmClosePartyLedgerView()" type="button">×</button></div><div class="crm-ledger-view-toolbar"><div class="crm-ledger-filter-group"><button class="crm-ledger-filter active" data-range="all" onclick="crmSetPartyLedgerFilter('all')" type="button">ALL</button><button class="crm-ledger-filter" data-range="weekly" onclick="crmSetPartyLedgerFilter('weekly')" type="button">WEEKLY</button><button class="crm-ledger-filter" data-range="monthly" onclick="crmSetPartyLedgerFilter('monthly')" type="button">MONTHLY</button><button class="crm-ledger-filter" data-range="quarterly" onclick="crmSetPartyLedgerFilter('quarterly')" type="button">QUARTERLY</button><button class="crm-ledger-filter" data-range="yearly" onclick="crmSetPartyLedgerFilter('yearly')" type="button">YEARLY</button></div><button class="crm-primary small" id="crmPartyLedgerDownload" onclick="crmDownloadPartyLedger()" type="button">DOWNLOAD LEDGER</button></div><div class="crm-quote-view-body" id="crmPartyLedgerViewBody"></div></div></div><div aria-hidden="true" class="crm-quote-view-modal" id="crmQuoteViewModal"><div class="crm-quote-view-backdrop" onclick="crmCloseQuoteView()"></div><div aria-labelledby="crmQuoteViewTitle" aria-modal="true" class="crm-quote-view-card" role="dialog"><div class="crm-quote-view-head"><div><div class="crm-kicker">QUOTATION VIEW</div><h3 id="crmQuoteViewTitle">Quotation</h3><div class="crm-quote-view-meta" id="crmQuoteViewMeta"></div></div><button class="crm-close" onclick="crmCloseQuoteView()" type="button">×</button></div><div class="crm-quote-status-bar" id="crmQuoteViewStatusBar"><span>STATUS</span><select id="crmQuoteViewStatus"><option value="saved">SAVED</option><option value="sent">SENT</option><option value="confirmed">CONFIRMED</option><option value="cancelled">CANCELLED</option></select><button class="crm-secondary small" onclick="crmSaveQuoteStatus()" type="button">SAVE STATUS</button></div><div class="crm-quote-view-body" id="crmQuoteViewBody"></div><div class="crm-quote-view-actions"><button class="crm-secondary" id="crmCustomerQuoteBack" hidden onclick="crmCloseQuoteView()" type="button">← BACK TO MY ORDER</button><button class="crm-secondary" onclick="crmCloseQuoteView()" type="button">CLOSE</button><button class="crm-primary" id="crmQuoteViewDownload" type="button">DOWNLOAD PDF</button></div></div></div><div aria-hidden="true" class="crm-modal" id="seerviActivityModal"><div class="crm-backdrop" onclick="closeAdminActivity()"></div><div aria-labelledby="seerviActivityTitle" aria-modal="true" class="crm-panel seervi-activity-panel" role="dialog"><div class="crm-head"><div><div class="crm-kicker">SEERVI TRADING / ACTIVITY</div><h3 id="seerviActivityTitle">Activity Log</h3><div class="crm-auth-status">Meaningful updates from admin, customers and website guests.</div></div><button class="crm-secondary admin-universal-back" onclick="seerviAdminBackToPrevious()" type="button">← BACK</button></div><div class="seervi-activity-toolbar"><div class="seervi-activity-filters"><button class="seervi-activity-filter active" data-activity-filter="all" onclick="seerviActivityFilter('all')" type="button">ALL</button><button class="seervi-activity-filter" data-activity-filter="admin" onclick="seerviActivityFilter('admin')" type="button">ADMIN</button><button class="seervi-activity-filter" data-activity-filter="customer" onclick="seerviActivityFilter('customer')" type="button">CUSTOMER</button><button class="seervi-activity-filter" data-activity-filter="guest" onclick="seerviActivityFilter('guest')" type="button">GUEST</button></div><button class="crm-secondary small" onclick="loadAdminActivity()" type="button">↻ REFRESH</button></div><div id="seerviActivityAnalytics" style="display:none;margin:12px 0 14px;padding:14px;border:1px solid #ffffff18;border-radius:12px;background:#0d1116"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><div style="font-size:10px;letter-spacing:.14em;color:#3fa7a3;font-weight:900">WEBSITE ANALYTICS</div><div style="margin-top:5px;color:#8f99a4;font-size:11px">Live site visitor counter — sessions recorded directly by Seervi Trading.</div></div><button class="crm-secondary small" onclick="window.open('https://analytics.google.com/','_blank','noopener')" type="button">OPEN GOOGLE ANALYTICS ↗</button></div><div class="seervi-visitor-stats" id="seerviVisitorStats"><div class="seervi-visitor-stat"><span>TODAY</span><strong id="seerviVisitorsToday">—</strong></div><div class="seervi-visitor-stat"><span>7 DAYS</span><strong id="seerviVisitors7">—</strong></div><div class="seervi-visitor-stat"><span>30 DAYS</span><strong id="seerviVisitors30">—</strong></div><div class="seervi-visitor-stat"><span>ALL TIME</span><strong id="seerviVisitorsTotal">—</strong></div></div><div id="seerviVisitorStatsStatus" style="margin-top:9px;color:#7f8994;font-size:10px"></div></div><div class="crm-muted" id="seerviActivityStatus"></div><div class="seervi-activity-list" id="seerviActivityList"></div></div></div>
 <script>document.addEventListener('DOMContentLoaded',()=>{try{updateAuthNav();}catch(e){}});</script><script id="seervi-smooth-loading-compat">
 (function(){
   'use strict';
@@ -20951,31 +20974,6 @@ html.seervi-light-theme #customerDashboardView .customer-password-toggle{color:#
 .customer-profile-page-head{display:flex;align-items:center;justify-content:space-between;gap:16px;}
 .customer-profile-back{flex:0 0 auto;min-width:110px;}
 @media(max-width:600px){.customer-profile-page-head{align-items:flex-start;flex-wrap:wrap}.customer-profile-back{margin-left:auto;}}
-/* Final mobile drawer alignment: Profile uses the same icon/text columns as My Dashboard. */
-@media(max-width:600px){
-  nav .nav-dashboard-slot .top-account-actions #bwNavProfile{
-    position:relative!important;
-    justify-content:flex-start!important;
-    align-items:center!important;
-    text-align:left!important;
-    gap:0!important;
-    padding-left:48px!important;
-    padding-right:14px!important;
-    text-indent:0!important;
-  }
-  nav .nav-dashboard-slot .top-account-actions #bwNavProfile::before{display:none!important;}
-  nav .nav-dashboard-slot .top-account-actions #bwNavProfile .seervi-profile-nav-icon{
-    position:absolute!important;
-    left:14px!important;
-    top:50%!important;
-    transform:translateY(-50%)!important;
-    width:24px!important;height:24px!important;min-width:24px!important;
-    margin:0!important;flex:0 0 24px!important;
-  }
-  nav .nav-dashboard-slot .top-account-actions #bwNavProfile>span:last-child{
-    display:block!important;margin:0!important;padding:0!important;
-  }
-}
 </style>
 </body>
 </html>
