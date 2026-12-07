@@ -8933,9 +8933,9 @@ document.addEventListener('keydown',function(e){
 </div>
 <div aria-hidden="true" class="seervi-quick-contact-backdrop" id="seerviQuickContactBackdrop" onclick="closeSeerviQuickContact()"></div>
 <div aria-label="Contact Seervi Trading" aria-hidden="true" class="seervi-quick-contact" id="seerviQuickContact" role="dialog">
-<a href="mailto:seervitrading@gmail.com"><span class="sqc-icon">✉</span><span>Mail</span></a>
 <a href="tel:+917073741650"><span class="sqc-icon">☎</span><span>Call</span></a>
 <a href="https://wa.me/917073741650" rel="noopener" target="_blank"><span class="sqc-icon sqc-whatsapp">◉</span><span>WhatsApp</span></a>
+<a href="mailto:seervitrading@gmail.com"><span class="sqc-icon">✉</span><span>Mail</span></a>
 </div>
 <script>
 function toggleSeerviQuickContact(event){
@@ -20689,10 +20689,11 @@ html.seervi-light-theme #seerviItemsModal .seervi-items-modal-card{
   .seervi-quick-contact>a:nth-child(3){right:2px;bottom:0;}
   .seervi-quick-contact .sqc-icon{
     width:26px!important;height:26px!important;
+    min-width:26px!important;min-height:26px!important;
     border-radius:50%!important;
     display:grid!important;place-items:center!important;
     background:rgba(205,213,220,.12)!important;
-    color:#dce1e5!important;font-size:18px!important;
+    color:#dce1e5!important;font-size:20px!important;line-height:1!important;
   }
   .seervi-quick-contact .sqc-whatsapp{color:#dce1e5!important;}
   .seervi-quick-contact[aria-hidden="false"]{
