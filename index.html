@@ -6231,7 +6231,7 @@ html.seervi-light-theme #seerviNonBlockingToast .seervi-toast-message{color:#4d5
 <button class="account-dashboard-option" onclick="openGstProfile()" type="button"><span>₹</span><strong>GST PROFILE</strong><small>Business details used on sale invoices</small></button>
 </div>
 <div aria-label="Customer dashboard options" class="account-dashboard-options" hidden="" id="customerDashboardOptions">
-<button class="account-dashboard-option" onclick="accountDashboardMyOrder()" type="button"><span>▣</span><strong>MY ORDER</strong><small>View your quotations, ledger &amp; rate history</small></button>
+
 </div>
 </div>
 </div>
@@ -6439,7 +6439,7 @@ html.seervi-light-theme #seerviNonBlockingToast .seervi-toast-message{color:#4d5
 </div>
 </div>
 <div aria-hidden="true" aria-live="polite" class="notification-floating-toast" id="notificationFloatingToast"></div>
-<div aria-hidden="true" class="crm-modal" id="customerLoginModal"><div class="crm-backdrop" onclick="closeCustomerLogin()"></div><div aria-labelledby="customerPortalTitle" aria-modal="true" class="crm-panel customer-portal-panel" role="dialog"><div class="customer-auth-visual"><div class="customer-auth-visual-kicker">SEERVI TRADING / GLOBAL SUPPLY</div><div class="customer-auth-visual-title">QUALITY<br/><span>BEYOND STANDARDS.</span></div><div class="customer-auth-visual-copy">Trusted sourcing. Quality-focused supply. Built for professional business requirements.</div><div class="customer-auth-visual-mark">S</div></div><div class="crm-head"><div><div class="crm-kicker">SEERVI TRADING / SECURE LOGIN</div><h3 id="customerPortalTitle">Login</h3><div class="crm-auth-status" id="customerAuthStatus">Admin and customers can log in here. You will be taken to your own dashboard.</div></div><button aria-label="Back to previous page" class="crm-secondary seervi-universal-back" onclick="closeCustomerLogin()" type="button">← BACK</button></div><div class="crm-login" id="customerLoginView"><div class="crm-login-grid"><input autocomplete="username" id="customerLoginEmail" placeholder="Email" type="email"/><input autocomplete="current-password" id="customerLoginPassword" placeholder="Password" type="password"/></div><button class="crm-primary" onclick="customerSignIn()" type="button">LOGIN</button><div class="customer-login-actions"><button class="customer-forgot" onclick="sendSeerviPasswordReset('customer')" type="button">FORGOT PASSWORD?</button></div><div class="crm-error" id="customerLoginError"></div><div class="customer-login-help">Don't have an account? <button onclick="closeCustomerLogin();openPartySignup();" type="button">SIGN UP</button></div></div><div class="customer-dashboard" hidden="" id="customerDashboardView"><div class="customer-dashboard-head"><div><div class="crm-section-title">WELCOME</div><h4 id="customerWelcomeName">Customer</h4><div class="crm-auth-status" id="customerWelcomeMeta"></div></div><div class="customer-dashboard-head-actions" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="crm-secondary customer-dashboard-back" type="button" onclick="closeCustomerLogin()">← BACK</button><button class="crm-secondary customer-dashboard-refresh" onclick="customerRefreshDashboard()" type="button">↻ REFRESH</button></div></div><div class="customer-dashboard-summary" hidden="" id="customerDashboardSummary"></div><div class="customer-profile-card" id="customerProfileCard"></div><section class="customer-dashboard-orders" id="customerDashboardOrders"><div class="crm-section-title customer-dashboard-section-title">MY ORDERS &amp; QUOTATIONS</div><div class="customer-portal-list" id="customerQuotesList"></div></section><div class="customer-portal-tabs customer-history-tabs"><button class="customer-tab" onclick="customerPortalTab('ledger')" type="button">MY LEDGER</button><button class="customer-tab" onclick="customerPortalTab('rates')" type="button">RATE HISTORY</button></div><div class="customer-portal-list" hidden="" id="customerRatesList"></div><div class="customer-portal-list" hidden="" id="customerLedgerList"></div><div class="customer-profile-edit" hidden="" id="customerProfileEdit"></div></div></div></div>
+<div aria-hidden="true" class="crm-modal" id="customerLoginModal"><div class="crm-backdrop" onclick="closeCustomerLogin()"></div><div aria-labelledby="customerPortalTitle" aria-modal="true" class="crm-panel customer-portal-panel" role="dialog"><div class="customer-auth-visual"><div class="customer-auth-visual-kicker">SEERVI TRADING / GLOBAL SUPPLY</div><div class="customer-auth-visual-title">QUALITY<br/><span>BEYOND STANDARDS.</span></div><div class="customer-auth-visual-copy">Trusted sourcing. Quality-focused supply. Built for professional business requirements.</div><div class="customer-auth-visual-mark">S</div></div><div class="crm-head"><div><div class="crm-kicker">SEERVI TRADING / SECURE LOGIN</div><h3 id="customerPortalTitle">Login</h3><div class="crm-auth-status" id="customerAuthStatus">Admin and customers can log in here. You will be taken to your own dashboard.</div></div><button aria-label="Back to previous page" class="crm-secondary seervi-universal-back" onclick="closeCustomerLogin()" type="button">← BACK</button></div><div class="crm-login" id="customerLoginView"><div class="crm-login-grid"><input autocomplete="username" id="customerLoginEmail" placeholder="Email" type="email"/><input autocomplete="current-password" id="customerLoginPassword" placeholder="Password" type="password"/></div><button class="crm-primary" onclick="customerSignIn()" type="button">LOGIN</button><div class="customer-login-actions"><button class="customer-forgot" onclick="sendSeerviPasswordReset('customer')" type="button">FORGOT PASSWORD?</button></div><div class="crm-error" id="customerLoginError"></div><div class="customer-login-help">Don't have an account? <button onclick="closeCustomerLogin();openPartySignup();" type="button">SIGN UP</button></div></div><div class="customer-dashboard" hidden="" id="customerDashboardView"><div class="customer-dashboard-head"><div><div class="crm-section-title">WELCOME</div><h4 id="customerWelcomeName">Customer</h4><div class="crm-auth-status" id="customerWelcomeMeta"></div></div><div class="customer-dashboard-head-actions" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="crm-secondary customer-dashboard-back" type="button" onclick="closeCustomerLogin()">← BACK</button><button class="crm-secondary customer-dashboard-refresh" onclick="customerRefreshDashboard()" type="button">↻ REFRESH</button></div></div><div class="customer-dashboard-summary" hidden="" id="customerDashboardSummary"></div><section class="customer-dashboard-orders" id="customerDashboardOrders"><div class="crm-section-title customer-dashboard-section-title">MY ORDERS &amp; QUOTATIONS</div><div class="customer-portal-list" id="customerQuotesList"></div></section><div class="customer-portal-tabs customer-history-tabs"><button class="customer-tab" onclick="customerPortalTab('ledger')" type="button">MY LEDGER</button><button class="customer-tab" onclick="customerPortalTab('rates')" type="button">RATE HISTORY</button></div><div class="customer-portal-list" hidden="" id="customerRatesList"></div><div class="customer-portal-list" hidden="" id="customerLedgerList"></div><div class="customer-profile-edit" hidden="" id="customerProfileEdit"></div></div></div></div>
 <div aria-hidden="true" class="seervi-invoice-input-modal" id="seerviInvoiceInputModal">
 <div class="crm-backdrop" onclick="seerviCloseInvoiceInputModal(true)"></div>
 <div aria-labelledby="seerviInvoiceInputTitle" aria-modal="true" class="seervi-invoice-input-card" role="dialog">
@@ -10827,7 +10827,7 @@ window.openAccountIdentity=function(){
 };
 window.openMyDashboard=function(){
   if(crmUser){ openAccountDashboard('admin'); return; }
-  if(customerUser){ openAccountDashboard('customer'); return; }
+  if(customerUser){ openCustomerLogin(); return; }
   openCustomerLogin();
 };
 window.openAccountDashboard=function(role){
@@ -11173,19 +11173,6 @@ window.accountDashboardSignOut=function(){
   seerviToastAlert('Sign out is temporarily unavailable. Please refresh once and try again.');
 };
 window.accountDashboardEditProfile=function(){openCustomerProfilePage();};
-window.accountDashboardMyOrder=function(){
-  closeAccountDashboard();
-  const m=$('customerLoginModal');if(!m)return;
-  m.classList.add('show');m.setAttribute('aria-hidden','false');
-  customerDashboardRequestedView='orders';
-  if(customerParty){
-    if($('customerLoginView'))$('customerLoginView').hidden=true;
-    if($('customerDashboardView'))$('customerDashboardView').hidden=false;
-    customerPortalTab('quotes');
-  }else{
-    customerShowDashboard();
-  }
-};
 window.accountDashboardCustomerSignOut=function(){closeAccountDashboard();customerSignOut();};
 
 onAuthStateChanged(publicSignupAuth,user=>{
@@ -12855,7 +12842,39 @@ window.customerDownloadQuote=async function(id){
     const status=String(q.status||'saved').replace(/_/g,' ').toUpperCase();
     const printHtml=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escHtml(q.quoteNo||'Quotation')} - Seervi Trading</title><style>
       *{box-sizing:border-box}body{font:13px Arial,sans-serif;color:#171b20;margin:0;padding:24px;background:#fff}header{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid #cfd4d9;padding-bottom:14px;margin-bottom:18px}h1{font-size:22px;margin:0 0 5px}h2{font-size:15px;margin:0 0 10px}.muted{color:#66717c;font-size:11px}.meta{text-align:right;line-height:1.7}.party{display:grid;grid-template-columns:1fr 1fr;gap:7px 18px;margin:12px 0 20px}.party div{padding:6px 0;border-bottom:1px solid #edf0f2}.party b{display:block;font-size:10px;color:#68737d;margin-bottom:3px;text-transform:uppercase}table{width:100%;border-collapse:collapse;font-size:11px}th{background:#edf0f2;text-align:left}th,td{padding:9px 7px;border-bottom:1px solid #dce1e5;vertical-align:top}.num{text-align:right;white-space:nowrap}.totals{width:min(340px,100%);margin:18px 0 0 auto}.totals div{display:flex;justify-content:space-between;padding:6px 0;color:#59636d}.totals .grand{border-top:1px solid #59636d;margin-top:6px;padding-top:12px;font-weight:bold;color:#111;font-size:15px}.foot{margin-top:28px;border-top:1px solid #dce1e5;padding-top:10px;color:#68737d;font-size:10px}@media print{body{padding:12mm}@page{size:A4;margin:10mm}button{display:none}}
-      </style></head><body><header><div><h1>SEERVI TRADING</h1><div class="muted">WHOLESALE PRODUCT QUOTATION</div></div><div class="meta"><b>${escHtml(q.quoteNo||'Quotation')}</b><br>${escHtml(date)}<br>${escHtml(status)}</div></header><h2>Customer Details</h2><section class="party"><div><b>Party / Company</b>${escHtml(party.company||party.name||'—')}</div><div><b>Contact</b>${escHtml(party.name||'—')}</div><div><b>Phone</b>${escHtml(party.phone||party.whatsapp||'—')}</div><div><b>Email</b>${escHtml(party.email||'—')}</div><div><b>City</b>${escHtml(party.city||'—')}</div><div><b>GSTIN</b>${escHtml(party.gstin||party.gst||'—')}</div><div style="grid-column:1/-1"><b>Address</b>${escHtml(party.address||party.fullAddress||'—')}</div></section><table><thead><tr><th>#</th><th>Product / Model</th><th>Colour</th><th>HSN</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody>${rows||'<tr><td colspan="7">No items in this quotation.</td></tr>'}</tbody></table><section class="totals"><div><span>Subtotal</span><b>₹${subtotal.toFixed(2)}</b></div>${q.gstEnabled?`<div><span>GST (${Number(q.gstRate||0)}%)</span><b>₹${gst.toFixed(2)}</b></div>`:''}<div><span>Round Off</span><b>₹${roundOff.toFixed(2)}</b></div><div class="grand"><span>GRAND TOTAL</span><b>₹${grand.toFixed(2)}</b></div></section><footer class="foot">Seervi Trading · Nagarbhavi Circle, Jannabharathi Main Road, Bengaluru - 566072<br>Quotation generated from saved customer records.</footer><script>window.addEventListener('load',()=>setTimeout(()=>{window.focus();window.print();},350));<\/script></body></html>`;
+      </style></head><body><header><div><h1>SEERVI TRADING</h1><div class="muted">WHOLESALE PRODUCT QUOTATION</div></div><div class="meta"><b>${escHtml(q.quoteNo||'Quotation')}</b><br>${escHtml(date)}<br>${escHtml(status)}</div></header><h2>Customer Details</h2><section class="party"><div><b>Party / Company</b>${escHtml(party.company||party.name||'—')}</div><div><b>Contact</b>${escHtml(party.name||'—')}</div><div><b>Phone</b>${escHtml(party.phone||party.whatsapp||'—')}</div><div><b>Email</b>${escHtml(party.email||'—')}</div><div><b>City</b>${escHtml(party.city||'—')}</div><div><b>GSTIN</b>${escHtml(party.gstin||party.gst||'—')}</div><div style="grid-column:1/-1"><b>Address</b>${escHtml(party.address||party.fullAddress||'—')}</div></section><table><thead><tr><th>#</th><th>Product / Model</th><th>Colour</th><th>HSN</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody>${rows||'<tr><td colspan="7">No items in this quotation.</td></tr>'}</tbody></table><section class="totals"><div><span>Subtotal</span><b>₹${subtotal.toFixed(2)}</b></div>${q.gstEnabled?`<div><span>GST (${Number(q.gstRate||0)}%)</span><b>₹${gst.toFixed(2)}</b></div>`:''}<div><span>Round Off</span><b>₹${roundOff.toFixed(2)}</b></div><div class="grand"><span>GRAND TOTAL</span><b>₹${grand.toFixed(2)}</b></div></section><footer class="foot">Seervi Trading · Nagarbhavi Circle, Jannabharathi Main Road, Bengaluru - 566072<br>Quotation generated from saved customer records.</footer><script>window.addEventListener('load',()=>setTimeout(()=>{window.focus();window.print();},350));<\/script>
+<style id="seervi-customer-dashboard-profile-cleanup-final">
+/* Customer profile data belongs only on the dedicated Profile page. */
+#customerDashboardView #customerProfileCard{display:none!important;}
+/* My Dashboard opens the customer portal directly; no obsolete My Order tile remains. */
+#customerDashboardOptions .account-dashboard-option{display:none!important;}
+/* Exact same row geometry for Profile and My Dashboard in the mobile account drawer. */
+#bwNavActions #bwNavProfile:not([hidden]),
+#bwNavActions #bwNavDashboard:not([hidden]){
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;
+  min-height:48px!important;height:auto!important;margin:0!important;
+  padding:10px 18px!important;
+  display:grid!important;grid-template-columns:28px minmax(0,1fr)!important;
+  align-items:center!important;justify-content:stretch!important;
+  column-gap:12px!important;text-align:left!important;
+  justify-self:stretch!important;align-self:stretch!important;
+  transform:none!important;
+}
+#bwNavActions #bwNavProfile .seervi-profile-nav-icon,
+#bwNavActions #bwNavDashboard .seervi-profile-nav-icon{
+  width:24px!important;height:24px!important;min-width:24px!important;
+  margin:0!important;flex:none!important;justify-self:center!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+}
+#bwNavActions #bwNavProfile>span:last-child,
+#bwNavActions #bwNavDashboard>span:last-child{
+  display:block!important;margin:0!important;padding:0!important;
+  justify-self:start!important;text-align:left!important;white-space:nowrap!important;
+}
+#bwNavActions #bwNavProfile[hidden],
+#bwNavActions #bwNavDashboard[hidden]{display:none!important;}
+</style>
+</body></html>`;
     printWindow.document.open();printWindow.document.write(printHtml);printWindow.document.close();
     seerviToastAlert('PDF engine unavailable. Use “Save as PDF” in the print window to download your quotation.');
   };
