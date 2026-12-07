@@ -10,6 +10,45 @@ const PAGE_LIMIT = 5000;
 const CATEGORY_LIMIT = 1000;
 
 
+
+const INDIA_MARKETS = [
+  { city: 'Delhi', state: 'Delhi', region: 'North India' },
+  { city: 'Gurugram', state: 'Haryana', region: 'North India' },
+  { city: 'Noida', state: 'Uttar Pradesh', region: 'North India' },
+  { city: 'Jaipur', state: 'Rajasthan', region: 'North India' },
+  { city: 'Lucknow', state: 'Uttar Pradesh', region: 'North India' },
+  { city: 'Chandigarh', state: 'Chandigarh', region: 'North India' },
+  { city: 'Ludhiana', state: 'Punjab', region: 'North India' },
+  { city: 'Dehradun', state: 'Uttarakhand', region: 'North India' },
+  { city: 'Mumbai', state: 'Maharashtra', region: 'West India' },
+  { city: 'Navi Mumbai', state: 'Maharashtra', region: 'West India' },
+  { city: 'Pune', state: 'Maharashtra', region: 'West India' },
+  { city: 'Nagpur', state: 'Maharashtra', region: 'West India' },
+  { city: 'Ahmedabad', state: 'Gujarat', region: 'West India' },
+  { city: 'Surat', state: 'Gujarat', region: 'West India' },
+  { city: 'Vadodara', state: 'Gujarat', region: 'West India' },
+  { city: 'Indore', state: 'Madhya Pradesh', region: 'Central India' },
+  { city: 'Bhopal', state: 'Madhya Pradesh', region: 'Central India' },
+  { city: 'Raipur', state: 'Chhattisgarh', region: 'Central India' },
+  { city: 'Bengaluru', state: 'Karnataka', region: 'South India' },
+  { city: 'Mysuru', state: 'Karnataka', region: 'South India' },
+  { city: 'Mangaluru', state: 'Karnataka', region: 'South India' },
+  { city: 'Chennai', state: 'Tamil Nadu', region: 'South India' },
+  { city: 'Coimbatore', state: 'Tamil Nadu', region: 'South India' },
+  { city: 'Hyderabad', state: 'Telangana', region: 'South India' },
+  { city: 'Vijayawada', state: 'Andhra Pradesh', region: 'South India' },
+  { city: 'Visakhapatnam', state: 'Andhra Pradesh', region: 'South India' },
+  { city: 'Kochi', state: 'Kerala', region: 'South India' },
+  { city: 'Kozhikode', state: 'Kerala', region: 'South India' },
+  { city: 'Kolkata', state: 'West Bengal', region: 'East India' },
+  { city: 'Bhubaneswar', state: 'Odisha', region: 'East India' },
+  { city: 'Patna', state: 'Bihar', region: 'East India' },
+  { city: 'Ranchi', state: 'Jharkhand', region: 'East India' },
+  { city: 'Guwahati', state: 'Assam', region: 'North East India' },
+  { city: 'Siliguri', state: 'West Bengal', region: 'East India' }
+];
+
+
 function fail(message) {
   console.error(`[Seervi SEO] ${message}`);
   throw new Error(message);
@@ -297,12 +336,67 @@ function categoryPageHtml(category, parentCategory, products, url) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${htmlEscape(title)}</title><meta name="description" content="${htmlEscape(description)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="${htmlEscape(url)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Seervi Trading"><meta property="og:title" content="${htmlEscape(title)}"><meta property="og:description" content="${htmlEscape(description)}"><meta property="og:url" content="${htmlEscape(url)}"><script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>${commonStyles()}</head><body><main class="wrap"><header class="top"><a class="brand" href="${SITE_URL}/">SEERVI TRADING</a><a class="back" href="${SITE_URL}/#profiles">← Browse products</a></header><article class="panel"><nav class="crumbs"><a href="${SITE_URL}/">Home</a>${parentName ? ` / ${htmlEscape(parentName)}` : ''} / ${htmlEscape(name)}</nav><p class="category">${htmlEscape(parentName || 'Product catalogue')}</p><h1>${htmlEscape(isProfileCategory ? 'Aluminium LED Profiles' : name)}</h1><p class="description">${htmlEscape(intro)}</p>${modelSummary}<section class="details"><h2>${htmlEscape(guidanceHeading)}</h2><ul>${guidanceMarkup}</ul></section><section class="details"><h2>Available ${htmlEscape(categoryLabel)} models (${products.length})</h2><div class="cards">${cards}</div></section><section class="details"><h2>Product selection guide</h2><h3>Which profile size should I select?</h3><p>Compare the listed cross-section dimensions with the installation space and the width of the LED strip you plan to use. Confirm the fit before ordering.</p><h3>Are covers and end caps included?</h3><p>Accessories can vary by model and order. Ask Seervi Trading to confirm exactly what is included or compatible with your selected profile.</p><h3>Can I enquire for wholesale quantities?</h3><p>Yes. Share the model reference, required quantity and destination to request a wholesale quotation and discuss transport options across India.</p></section><section class="details"><h2>Wholesale and bulk enquiries</h2><p>Send Seervi Trading the model reference, required quantity and destination. Our team can confirm current availability, applicable specifications, quotation and transport options. Product pricing and availability should be confirmed before placing an order.</p><a class="cta" href="${SITE_URL}/#profiles">ENQUIRE / VIEW IN CATALOGUE</a></section></article><footer class="footer">Seervi Trading · LED lighting products and wholesale enquiries in India.</footer></main></body></html>`;
 }
 
+function locationPageHtml(market, products, url) {
+  const city = asText(market.city);
+  const state = asText(market.state);
+  const region = asText(market.region);
+  const title = `LED Lighting Products Supply to ${city}, ${state} | Seervi Trading`;
+  const description = `Explore aluminium LED profiles, LED strip lights, rope lights and SMPS LED drivers from Seervi Trading for wholesale and bulk enquiries delivered to ${city}, ${state}. Dispatch by transport or courier is subject to destination and shipment feasibility.`;
+  const introByRegion = {
+    'North India': `Trade buyers in ${city} can enquire about Seervi Trading's LED lighting components. Orders can be dispatched from our base through suitable transport or courier, subject to destination and shipment feasibility.`,
+    'West India': `Dealers, retailers, contractors and project buyers in ${city} can request product information and wholesale quotations. Dispatch is arranged through suitable transport or courier, subject to destination and shipment feasibility.`,
+    'South India': `Dealers, retailers, fabricators and project buyers in ${city} can enquire about listed LED lighting components and bulk-order transport. Seervi Trading does not claim a local branch in this city.`,
+    'East India': `Wholesale buyers and project customers in ${city} can review available models and request specifications and quotations. Delivery is coordinated through transport or courier where service is available.`,
+    'Central India': `Businesses and project buyers in ${city} can contact Seervi Trading about product models, bulk quantities and transport arrangements from our base.`,
+    'North East India': `Customers and trade buyers in ${city} can enquire about available LED lighting components, bulk quantities and transport feasibility before confirming an order.`
+  };
+  const productsMarkup = products.map(productCard).join('');
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: title,
+    description,
+    url,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: products.length,
+      itemListElement: products.map((item, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        url: `${SITE_URL}${productPath(item)}`,
+        name: asText(item.name) || asText(item.model) || 'LED lighting product'
+      }))
+    }
+  };
+  const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+  const marketLinks = INDIA_MARKETS.map(m => {
+    const href = `${SITE_URL}/locations/${slugify(m.city)}-${slugify(m.state)}/`;
+    return `<a href="${htmlEscape(href)}">${htmlEscape(m.city)}</a>`;
+  }).join(' · ');
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${htmlEscape(title)}</title><meta name="description" content="${htmlEscape(description)}">
+<meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="${htmlEscape(url)}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Seervi Trading"><meta property="og:title" content="${htmlEscape(title)}"><meta property="og:description" content="${htmlEscape(description)}"><meta property="og:url" content="${htmlEscape(url)}">
+<script type="application/ld+json">${safeJsonLd}</script>${commonStyles()}
+</head><body><main class="wrap"><header class="top"><a class="brand" href="${SITE_URL}/">SEERVI TRADING</a><a class="back" href="${SITE_URL}/#profiles">← Browse products</a></header>
+<article class="panel"><nav class="crumbs"><a href="${SITE_URL}/">Home</a> / ${htmlEscape(region)} / ${htmlEscape(city)}</nav>
+<p class="category">Wholesale enquiries · ${htmlEscape(region)}</p><h1>LED Lighting Products Supply to ${htmlEscape(city)}</h1>
+<p class="description">${htmlEscape(introByRegion[region] || introByRegion['South India'])}</p>
+<section class="details"><h2>Product range</h2><p>Aluminium LED profiles · LED strip lights · LED rope lights · SMPS and LED drivers</p>
+<p>Ask us for current models, genuine specifications, bulk quantities, quotation and transport options to ${htmlEscape(city)}, ${htmlEscape(state)}.</p></section>
+<section class="details"><h2>Products available for enquiry (${products.length})</h2><div class="cards">${productsMarkup}</div></section>
+<section class="details"><h2>Wholesale supply enquiries</h2><p>Seervi Trading works with trade buyers and project customers. Pricing depends on model, specification, quantity and transport. Contact us to confirm current availability, dispatch arrangements and delivery feasibility before placing an order. Seervi Trading operates from its base and does not represent this city as a physical branch location.</p><a class="cta" href="${SITE_URL}/?#profiles">CONTACT / VIEW CATALOGUE</a></section>
+<section class="details"><h2>Other city markets</h2><p>${marketLinks}</p></section></article>
+<footer class="footer">Seervi Trading · LED lighting components · Pan-India supply through transport/courier</footer></main></body></html>`;
+}
+
 async function copyWebsiteFiles() {
   await fs.rm(OUTPUT, { recursive: true, force: true });
   await fs.mkdir(OUTPUT, { recursive: true });
   const entries = await fs.readdir(ROOT, { withFileTypes: true });
   for (const entry of entries) {
-    if (['.git', '.github', 'node_modules', '_site'].includes(entry.name)) continue;
+    if (['.git', '.github', 'node_modules', '_site', 'seervi-seo-pan-india-package.zip', 'seervi-seo-pan-india-package'].includes(entry.name)) continue;
     await fs.cp(path.join(ROOT, entry.name), path.join(OUTPUT, entry.name), { recursive: true, force: true });
   }
 }
@@ -364,6 +458,15 @@ async function main() {
 
 
 
+  const locationPages = [];
+  for (const market of INDIA_MARKETS) {
+    const relativeUrl = `/locations/${slugify(market.city)}-${slugify(market.state)}/`;
+    const absoluteUrl = `${SITE_URL}${relativeUrl}`;
+    await writePage(relativeUrl, locationPageHtml(market, products, absoluteUrl));
+    addSitemapUrl(absoluteUrl);
+    locationPages.push({ city: market.city, url: absoluteUrl });
+  }
+
   const seenPaths = new Set();
   for (const item of products) {
     const relativeUrl = productPath(item);
@@ -388,7 +491,7 @@ async function main() {
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${[...sitemapUrls.values()].map(url => `  ${url}`).join('\n')}\n</urlset>\n`;
   await fs.writeFile(path.join(OUTPUT, 'sitemap.xml'), sitemap, 'utf8');
   await fs.writeFile(path.join(OUTPUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`, 'utf8');
-  console.log(`[Seervi SEO] Generated ${products.length} product pages, ${categoryPages.length} category/subcategory pages and skipped unverified city landing pages.`);
+  console.log(`[Seervi SEO] Generated ${products.length} product pages, ${categoryPages.length} category/subcategory pages and ${locationPages.length} Pan-India destination pages (transport/courier wording; no local-branch claims).`);
   console.log(`[Seervi SEO] Sitemap contains ${sitemapUrls.size} URLs, including product images.`);
 }
 
