@@ -10766,6 +10766,7 @@ function updateAuthNav(){
     : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg>';
   if(dashboardEl){
     dashboardEl.hidden=!loggedIn;
+    dashboardEl.classList.toggle('seervi-customer-order', customerOnly);
     dashboardEl.innerHTML='<span class="seervi-profile-nav-icon" aria-hidden="true">'+dashboardIcon+'</span><span>'+dashboardLabel+'</span>';
     dashboardEl.onclick=customerOnly?openCustomerMyOrder:openMyDashboard;
   }
@@ -10782,6 +10783,7 @@ function updateAuthNav(){
   if(webDrawerSignup) webDrawerSignup.hidden=loggedIn || settingsForNav.customer?.signupEnabled===false;
   if(webDrawerDashboard){
     webDrawerDashboard.hidden=!loggedIn;
+    webDrawerDashboard.classList.toggle('seervi-customer-order', customerOnly);
     const label=webDrawerDashboard.querySelector('span:last-child');
     const icon=webDrawerDashboard.querySelector('.seervi-profile-nav-icon');
     if(label)label.textContent=dashboardLabel;
@@ -21027,5 +21029,15 @@ html.seervi-light-theme #customerDashboardView .customer-password-toggle{color:#
   }
 }
 </style>
+
+<style id="seervi-customer-my-order-single-icon-fix">
+/* Customer My Order has its own document SVG; suppress the legacy home pseudo-icon. */
+@media(max-width:600px){
+  nav .nav-dashboard-slot .top-account-actions #bwNavDashboard.seervi-customer-order::before{
+    display:none!important;content:none!important;
+  }
+}
+</style>
+
 </body>
 </html>
