@@ -407,6 +407,39 @@ async function writePage(relativeUrl, html) {
   await fs.writeFile(path.join(outputDir, 'index.html'), html, 'utf8');
 }
 
+function coreLandingPageHtml({ title, description, url, body, jsonLd }) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${htmlEscape(title)}</title><meta name="description" content="${htmlEscape(description)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="${htmlEscape(url)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Seervi Trading"><meta property="og:title" content="${htmlEscape(title)}"><meta property="og:description" content="${htmlEscape(description)}"><meta property="og:url" content="${htmlEscape(url)}"><script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>${commonStyles()}</head><body><main class="wrap"><header class="top"><a class="brand" href="${SITE_URL}/">SEERVI TRADING</a><nav style="display:flex;gap:12px;flex-wrap:wrap"><a class="back" href="${SITE_URL}/products/">Products</a><a class="back" href="${SITE_URL}/contact/">Contact</a><a class="back" href="${SITE_URL}/signup/">Sign Up</a><a class="back" href="${SITE_URL}/login/">Login</a></nav></header><article class="panel">${body}</article><footer class="footer">Seervi Trading · LED lighting products and wholesale enquiries across India.</footer></main></body></html>`;
+}
+
+function productsHubHtml(products, categoryPages, url) {
+  const categories = categoryPages.map(({ category, url: categoryUrl, count }) => `<a class="card" href="${htmlEscape(categoryUrl)}"><h3>${htmlEscape(category.name)}</h3><p>${count} active product${count === 1 ? '' : 's'} listed. View models and product details.</p></a>`).join('');
+  const featured = products.slice(0, 60).map(item => {
+    const label = cleanModelLabel(item.model || item.name || 'Product');
+    const path = `${SITE_URL}${productPath(item)}`;
+    return `<a class="card" href="${htmlEscape(path)}"><h3>${htmlEscape(label)}</h3><p>${htmlEscape(asText(item.name) || label)}</p></a>`;
+  }).join('');
+  const body = `<nav class="crumbs"><a href="${SITE_URL}/">Home</a> / Products</nav><p class="category">SEERVI TRADING CATALOGUE</p><h1>LED Lighting Products</h1><p class="description">Explore Seervi Trading product listings, including aluminium LED profiles, LED strip lights, LED rope lights and SMPS LED drivers. Product specifications, current availability and wholesale quotations are confirmed against each requirement.</p><section class="details"><h2>Product categories</h2><div class="cards">${categories || '<p>Contact Seervi Trading for current product categories.</p>'}</div></section><section class="details"><h2>Available product models</h2><div class="cards">${featured}</div></section><section class="details"><h2>Wholesale and bulk enquiries</h2><p>Share the product model, required quantity and delivery destination to request current availability and a quotation.</p><a class="cta" href="${SITE_URL}/contact/">CONTACT SEERVI TRADING</a></section>`;
+  return coreLandingPageHtml({ title: 'Products | LED Profiles, LED Strips, Rope Lights & Drivers | Seervi Trading', description: 'Browse Seervi Trading product categories and active models: aluminium LED profiles, LED strip lights, LED rope lights and SMPS LED drivers. Enquire for wholesale supply across India.', url, body, jsonLd: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Seervi Trading Products', url, description: 'LED lighting product catalogue and wholesale enquiries.' } });
+}
+
+function contactLandingHtml(url) {
+  const body = `<nav class="crumbs"><a href="${SITE_URL}/">Home</a> / Contact</nav><p class="category">BUSINESS ENQUIRIES</p><h1>Contact Seervi Trading</h1><p class="description">Contact Seervi Trading for aluminium LED profiles, LED strip lights, LED rope lights, SMPS LED drivers, product specifications, availability and wholesale quotations.</p><section class="details"><h2>Business and sourcing contacts</h2><p><strong>Kailash Seervi</strong><br><a href="https://wa.me/917073741650">WhatsApp / Call: +91 70737 41650</a></p><p><strong>Shravan Kumar</strong><br><a href="https://wa.me/919740598345">WhatsApp / Call: +91 97405 98345</a></p><p><strong>Email</strong><br><a href="mailto:seervitrading@gmail.com">seervitrading@gmail.com</a></p></section><section class="details"><h2>Business address</h2><p>Nagarbhavi Circle,<br>Jannabharathi Main Road,<br>Bengaluru – 566072,<br>India</p><p>For product enquiries, share the model or product photo, required quantity and delivery destination.</p></section><a class="cta" href="https://wa.me/917073741650">CONTACT US ON WHATSAPP</a>`;
+  return coreLandingPageHtml({ title: 'Contact Seervi Trading | Wholesale LED Lighting Enquiries', description: 'Contact Seervi Trading in Bengaluru, India for aluminium LED profiles, LED strip lights, LED rope lights and SMPS LED drivers. WhatsApp, phone and email details.', url, body, jsonLd: { '@context': 'https://schema.org', '@type': 'ContactPage', name: 'Contact Seervi Trading', url, mainEntity: { '@type': 'Organization', name: 'Seervi Trading', email: 'seervitrading@gmail.com', telephone: '+91 70737 41650', address: { '@type': 'PostalAddress', streetAddress: 'Nagarbhavi Circle, Jannabharathi Main Road', addressLocality: 'Bengaluru', postalCode: '566072', addressCountry: 'IN' } } } });
+}
+
+function authLandingHtml(kind, url) {
+  const signup = kind === 'signup';
+  const title = signup ? 'Sign Up | Create a Seervi Trading Business Account' : 'Login | Seervi Trading Customer and Business Portal';
+  const heading = signup ? 'Create a Seervi Trading Account' : 'Login to Seervi Trading';
+  const description = signup
+    ? 'Create a Seervi Trading customer account to connect business enquiries, quotations, party details and order history.'
+    : 'Access your Seervi Trading account to view your customer or business dashboard, enquiries and order information.';
+  const cta = signup ? 'CONTINUE TO SIGN UP' : 'CONTINUE TO LOGIN';
+  const query = signup ? 'signup' : 'login';
+  const body = `<nav class="crumbs"><a href="${SITE_URL}/">Home</a> / ${signup ? 'Sign Up' : 'Login'}</nav><p class="category">SEERVI TRADING / ${signup ? 'BUSINESS ACCOUNT' : 'SECURE ACCOUNT ACCESS'}</p><h1>${htmlEscape(heading)}</h1><p class="description">${htmlEscape(description)}</p><section class="details"><h2>${signup ? 'Business account registration' : 'Customer and business login'}</h2><p>${signup ? 'Register with your name and email, then complete the required party or business details. Your account is created after the compulsory registration details are submitted.' : 'Use your registered account credentials to access the appropriate Seervi Trading dashboard. Account access is handled through the secure website sign-in form.'}</p><a class="cta" href="${SITE_URL}/?seerviAuth=${query}">${cta}</a></section><p>${signup ? `Already registered? <a href="${SITE_URL}/login/">Login here</a>.` : `New to Seervi Trading? <a href="${SITE_URL}/signup/">Create an account</a>.`}</p><p>Need assistance? <a href="${SITE_URL}/contact/">Contact Seervi Trading</a>.</p>`;
+  return coreLandingPageHtml({ title, description, url, body, jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: heading, url, description } });
+}
+
 async function main() {
   const { apiKey, projectId } = await readProjectConfig();
   console.log(`[Seervi SEO] Reading active products and categories from Firebase project ${projectId}.`);
@@ -457,6 +490,17 @@ async function main() {
   }
 
 
+
+  const corePages = [
+    { path: '/products/', html: productsHubHtml(products, categoryPages, `${SITE_URL}/products/`) },
+    { path: '/contact/', html: contactLandingHtml(`${SITE_URL}/contact/`) },
+    { path: '/signup/', html: authLandingHtml('signup', `${SITE_URL}/signup/`) },
+    { path: '/login/', html: authLandingHtml('login', `${SITE_URL}/login/`) }
+  ];
+  for (const page of corePages) {
+    await writePage(page.path, page.html);
+    addSitemapUrl(`${SITE_URL}${page.path}`);
+  }
 
   const locationPages = [];
   for (const market of INDIA_MARKETS) {
