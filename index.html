@@ -9589,7 +9589,9 @@ function quotationNumber(){
   return 'SVQ-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds());
 }
 
-/* V38: exact product-code image resolution for saved quotations. */
+/* V39: resolve quotation photos from the exact catalogue model.
+   Public saved quotations may not have loaded product cards, so fetch the
+   matching product record when the in-memory catalogue is not populated. */
 async function seerviQuotationPdfImage(item){
   const getImage=obj=>[
     obj?.imageWebpUrl,obj?.imageUrl,obj?.image,obj?.photo,obj?.thumbnail,
@@ -9599,22 +9601,50 @@ async function seerviQuotationPdfImage(item){
   const norm=v=>String(v??'').trim().toLowerCase().replace(/\s+/g,' ');
   const rawModel=[item?.model,item?.productCode,item?.sku,item?.name,item?.productName,item?.title]
     .find(v=>String(v??'').trim())||'';
-  const code=norm((String(rawModel).match(/\b\d{3,5}\s*[a-z]{1,6}\b/i)||[])[0]||'').replace(/\s+/g,'');
-  const ids=[item?.firebaseItemId,item?.itemId,item?.productId,item?.id,item?.catalogueItemId].filter(Boolean).map(String);
-  let src='';
+  const code=(String(rawModel).match(/\b\d{3,5}\s*[a-z]{1,6}\b/i)||[])[0]||'';
+  const codeNorm=norm(code).replace(/\s+/g,'');
+  const ids=[item?.firebaseItemId,item?.itemId,item?.productId,item?.id,item?.catalogueItemId]
+    .filter(Boolean).map(String);
+  const getCode=x=>{
+    const raw=[x?.model,x?.productCode,x?.sku,x?.name,x?.productName,x?.title,x?.itemName]
+      .find(v=>String(v??'').trim())||'';
+    const found=(String(raw).match(/\b\d{3,5}\s*[a-z]{1,6}\b/i)||[])[0]||'';
+    return norm(found).replace(/\s+/g,'');
+  };
+  const findMatch=all=>{
+    if(!Array.isArray(all))return null;
+    return (codeNorm?all.find(x=>getCode(x)===codeNorm):null)
+      ||all.find(x=>ids.includes(String(x.id||x.firebaseItemId||'')))
+      ||null;
+  };
+  let match=null;
   try{
     const cat=window.seerviGetPublicCatalogue?.();
-    const all=Array.isArray(cat?.items)?cat.items:[];
-    const getCode=x=>{
-      const raw=[x?.model,x?.productCode,x?.sku,x?.name,x?.productName,x?.title,x?.itemName]
-        .find(v=>String(v??'').trim())||'';
-      return norm((String(raw).match(/\b\d{3,5}\s*[a-z]{1,6}\b/i)||[])[0]||'').replace(/\s+/g,'');
-    };
-    const match=(code?all.find(x=>getCode(x)===code):null)
-      ||all.find(x=>ids.includes(String(x.id||x.firebaseItemId||'')));
-    src=getImage(match);
+    match=findMatch(cat?.items);
+    if(!match && Array.isArray(window.seerviPublicItems))match=findMatch(window.seerviPublicItems);
+    if(!match && item?.categoryId && typeof window.seerviPublicLoadCategoryItems==='function'){
+      const loaded=await window.seerviPublicLoadCategoryItems(item.categoryId);
+      match=findMatch(loaded);
+    }
+    // Admin quotation downloads can safely use the complete admin catalogue.
+    if(!match && crmUser && typeof window.seerviGetItems==='function'){
+      let adminItems=Array.isArray(seerviItemsCache)?seerviItemsCache:[];
+      if(!adminItems.length){
+        adminItems=await window.seerviGetItems({limit:1000});
+        if(Array.isArray(adminItems))seerviItemsCache=adminItems;
+      }
+      match=findMatch(adminItems);
+    }
+    // Last catalogue fallback: query the exact model code from Firestore.
+    if(!match && codeNorm && typeof getDocs==='function' && typeof collection==='function' && typeof query==='function' && typeof where==='function'){
+      try{
+        const snap=await getDocs(query(collection(db,SEERVI_ITEMS_COLLECTION),where('model','==',code.trim().toUpperCase()),limit(5)));
+        const records=snap.docs.map(d=>({id:d.id,...d.data()}));
+        match=findMatch(records);
+      }catch(queryError){console.warn('[Seervi] Exact product image query unavailable:',queryError?.message||queryError);}
+    }
   }catch(e){console.warn('[Seervi] Catalogue image lookup failed',e);}
-  if(!src)src=getImage(item);
+  const src=getImage(match)||getImage(item);
   if(!src)return '';
   if(/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(src))return src;
   try{
@@ -13765,7 +13795,7 @@ window.crmDownloadQuote=async function(id){
     const W=210,H=297;
     const pdfLayout=seerviPdfLayoutPreset('quotation');
     const left=pdfLayout.left,right=pdfLayout.right,X=base=>left+(base-15)*(right-left)/180;
-    let y=pdfLayout.startY;
+    let y=5;
 
     const inr=n=>'INR '+Number(n||0).toLocaleString('en-IN',{
       minimumFractionDigits:2,maximumFractionDigits:2
@@ -13824,7 +13854,7 @@ window.crmDownloadQuote=async function(id){
     doc.setTextColor(45,50,56);
     doc.text(statusText,right-pillW/2,y+25.7,{align:'center'});
 
-    y=pdfLayout.startY+34;
+    y=pdfLayout.startY+29;
     doc.setDrawColor(215,219,223);
     doc.line(left,y,right,y);
     y+=6;
@@ -13837,7 +13867,7 @@ window.crmDownloadQuote=async function(id){
     y+=6;
 
     doc.setFont('helvetica','normal');
-    doc.setFontSize(pdfLayout.bodyFont);
+    doc.setFontSize(pdfLayout.bodyFont+1.2);
     doc.setTextColor(80,88,97);
 
     const partyName=String(party.name||'—');
@@ -13998,7 +14028,7 @@ window.customerDownloadQuote=async function(id){
     const W=210,H=297;
     const pdfLayout=seerviPdfLayoutPreset('quotation');
     const left=pdfLayout.left,right=pdfLayout.right,X=base=>left+(base-15)*(right-left)/180;
-    let y=pdfLayout.startY;
+    let y=5;
 
     const inr=n=>'INR '+Number(n||0).toLocaleString('en-IN',{
       minimumFractionDigits:2,maximumFractionDigits:2
@@ -14057,7 +14087,7 @@ window.customerDownloadQuote=async function(id){
     doc.setTextColor(45,50,56);
     doc.text(statusText,right-pillW/2,y+25.7,{align:'center'});
 
-    y=pdfLayout.startY+34;
+    y=pdfLayout.startY+29;
     doc.setDrawColor(215,219,223);
     doc.line(left,y,right,y);
     y+=6;
@@ -14070,7 +14100,7 @@ window.customerDownloadQuote=async function(id){
     y+=6;
 
     doc.setFont('helvetica','normal');
-    doc.setFontSize(pdfLayout.bodyFont);
+    doc.setFontSize(pdfLayout.bodyFont+1.2);
     doc.setTextColor(80,88,97);
 
     const partyName=String(party.name||'—');
