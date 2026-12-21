@@ -9762,7 +9762,8 @@ async function downloadCartPDF(){
     const rowLines=Math.min(productLines.length,3);
     const rowHeight=Math.max(14,rowLines*pdfLayout.rowLine+pdfLayout.rowPad+2);
     const contentY=y+Math.max(2,(rowHeight-rowLines*pdfLayout.rowLine)/2);
-    const photoY=y+(rowHeight-11)/2;
+    const photoY=y+(rowHeight-9.5)/2;
+      const photoX=(X(18)+X(39))/2-8.5;
 
     if(y+rowHeight>H-pdfLayout.bottomMargin-36){
       doc.addPage();
@@ -9776,7 +9777,7 @@ async function downloadCartPDF(){
 
     doc.text(String(i+1),X(18),contentY);
     const itemImage=await seerviQuotationPdfImage(item);
-    if(itemImage){try{doc.addImage(itemImage,'JPEG',X(25),photoY,11,11,undefined,'FAST');}catch(e){console.warn('Cart quotation photo skipped:',e);}}
+    if(itemImage){try{doc.addImage(itemImage,'JPEG',photoX,photoY,17,9.5,undefined,'FAST');}catch(e){console.warn('Cart quotation photo skipped:',e);}}
     doc.text(productLines.slice(0,3),X(39),contentY);
     doc.text(String(seerviQuotationItemColour(item)||'—').slice(0,18),X(85),contentY);
     doc.text(String(item.hsnCode||item.hsn||'—').slice(0,12),X(109),contentY);
@@ -13916,7 +13917,8 @@ window.crmDownloadQuote=async function(id){
       const rowLines=Math.min(productLines.length,3);
       const rowHeight=Math.max(14,rowLines*pdfLayout.rowLine+pdfLayout.rowPad+2);
       const contentY=y+Math.max(2,(rowHeight-rowLines*pdfLayout.rowLine)/2);
-      const photoY=y+(rowHeight-11)/2;
+      const photoY=y+(rowHeight-9.5)/2;
+      const photoX=(X(18)+X(39))/2-8.5;
 
       if(y+rowHeight>H-pdfLayout.bottomMargin-36){
         footer();
@@ -13930,7 +13932,7 @@ window.crmDownloadQuote=async function(id){
       doc.setTextColor(45,50,56);
       doc.text(String(i+1),X(18),contentY);
       const itemImage=await seerviQuotationPdfImage(item);
-      if(itemImage){try{doc.addImage(itemImage,'JPEG',X(25),photoY,11,11,undefined,'FAST');}catch(e){console.warn('Saved quotation photo skipped:',e);}}
+      if(itemImage){try{doc.addImage(itemImage,'JPEG',photoX,photoY,17,9.5,undefined,'FAST');}catch(e){console.warn('Saved quotation photo skipped:',e);}}
       doc.text(productLines.slice(0,3),X(39),contentY);
       doc.text(safeText(seerviQuotationItemColour(item)||'—').slice(0,18),X(85),contentY);
       doc.text(safeText(item.hsnCode||item.hsn||'—').slice(0,12),X(109),contentY);
@@ -14156,7 +14158,7 @@ window.customerDownloadQuote=async function(id){
       doc.setTextColor(45,50,56);
       doc.text(String(i+1),X(18),y);
       const itemImage=await seerviQuotationPdfImage(item);
-      if(itemImage){try{doc.addImage(itemImage,'JPEG',X(25),y-5.5,11,11,undefined,'FAST');}catch(e){console.warn('Customer quotation photo skipped:',e);}}
+      if(itemImage){try{doc.addImage(itemImage,'JPEG',(X(18)+X(39))/2-8.5,y-4.75,17,9.5,undefined,'FAST');}catch(e){console.warn('Customer quotation photo skipped:',e);}}
       doc.text(productLines.slice(0,3),X(39),y);
       doc.text(safeText(seerviQuotationItemColour(item)||'—').slice(0,18),X(85),y);
       doc.text(safeText(item.hsnCode||item.hsn||'—').slice(0,12),X(109),y);
