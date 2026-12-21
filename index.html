@@ -15275,9 +15275,13 @@ window.crmConfirmDeleteParty=async function(){
       modal.style.removeProperty('z-index');
       modal.style.removeProperty('display');
     }
+    // Refresh the global data and explicitly keep the user on ALL PARTIES.
+    // Do not call crmNewParty() here: it opens the separate New Party form/modal.
+    seerviInvalidateCache('admin:');
+    seerviInvalidateCache('admin:parties:');
     await crmRefreshParties();
-    await crmLoadGlobalAdmin();
-    crmNewParty();
+    await crmLoadGlobalAdmin(true);
+    adminGlobalTab('parties');
     seerviShowSaveSuccess(invoiceMode?'Invoice data deleted successfully.':'Quotation data deleted successfully.');
   }catch(e){
     console.error('Party delete failed:',e);
