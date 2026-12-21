@@ -9589,38 +9589,45 @@ function quotationNumber(){
   return 'SVQ-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds());
 }
 
-/* V37: resolve quotation photos by the exact product model first.
-   A saved/cart image URL can be stale or belong to a neighbouring model
-   (for example 1707SF instead of 1707CC), so it must not override an exact
-   current-catalogue model match. Names are deliberately not used as a match key. */
+/* V38: exact product-code image resolution for saved quotations. */
 async function seerviQuotationPdfImage(item){
-  const direct=[item?.imageWebpUrl,item?.imageUrl,item?.image,item?.photo,item?.thumbnail,item?.imageURL].find(v=>typeof v==='string'&&v.trim());
+  const getImage=obj=>[
+    obj?.imageWebpUrl,obj?.imageUrl,obj?.image,obj?.photo,obj?.thumbnail,
+    obj?.imageURL,obj?.imagePath,obj?.photoUrl,obj?.photoURL,obj?.imageSrc,
+    obj?.imageData,obj?.imageBase64
+  ].find(v=>typeof v==='string'&&v.trim())?.trim()||'';
+  const norm=v=>String(v??'').trim().toLowerCase().replace(/\s+/g,' ');
+  const rawModel=[item?.model,item?.productCode,item?.sku,item?.name,item?.productName,item?.title]
+    .find(v=>String(v??'').trim())||'';
+  const code=norm((String(rawModel).match(/\b\d{3,5}\s*[a-z]{1,6}\b/i)||[])[0]||'').replace(/\s+/g,'');
+  const ids=[item?.firebaseItemId,item?.itemId,item?.productId,item?.id,item?.catalogueItemId].filter(Boolean).map(String);
   let src='';
   try{
     const cat=window.seerviGetPublicCatalogue?.();
     const all=Array.isArray(cat?.items)?cat.items:[];
-    const norm=v=>String(v??'').trim().toLowerCase().replace(/\s+/g,' ');
-    const model=norm(item?.model || item?.productCode || item?.sku);
-    const ids=[item?.firebaseItemId,item?.itemId,item?.productId,item?.id,item?.catalogueItemId].filter(Boolean).map(String);
-    // Exact model match takes precedence over any URL copied into a saved quotation.
-    const modelMatch=model ? all.find(x=>norm(x.model || x.productCode || x.sku)===model) : null;
-    const idMatch=!modelMatch ? all.find(x=>ids.includes(String(x.id||x.firebaseItemId||''))) : null;
-    const match=modelMatch||idMatch;
-    src=String(match?.imageWebpUrl||match?.imageUrl||match?.image||match?.photo||'').trim();
+    const getCode=x=>{
+      const raw=[x?.model,x?.productCode,x?.sku,x?.name,x?.productName,x?.title,x?.itemName]
+        .find(v=>String(v??'').trim())||'';
+      return norm((String(raw).match(/\b\d{3,5}\s*[a-z]{1,6}\b/i)||[])[0]||'').replace(/\s+/g,'');
+    };
+    const match=(code?all.find(x=>getCode(x)===code):null)
+      ||all.find(x=>ids.includes(String(x.id||x.firebaseItemId||'')));
+    src=getImage(match);
   }catch(e){console.warn('[Seervi] Catalogue image lookup failed',e);}
-  // Only fall back to the saved image if no exact current-catalogue record exists.
-  if(!src)src=direct?direct.trim():'';
+  if(!src)src=getImage(item);
   if(!src)return '';
-  if(/^data:image\/(jpeg|jpg|png)$/i.test(src))return src;
+  if(/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(src))return src;
   try{
     const img=new Image();
     await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Image URL could not load'));img.src=src;});
     if(!img.naturalWidth||!img.naturalHeight)return '';
     const canvas=document.createElement('canvas');
-    const scale=Math.min(1,320/Math.max(img.naturalWidth,img.naturalHeight));
-    canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-    const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
-    return canvas.toDataURL('image/jpeg',.88);
+    const scale=Math.min(1,480/Math.max(img.naturalWidth,img.naturalHeight));
+    canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+    canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    return canvas.toDataURL('image/jpeg',.9);
   }catch(e){console.warn('[Seervi] Product photo could not be embedded. Check image URL/CORS:',e);return '';}
 }
 
@@ -13767,6 +13774,24 @@ window.crmDownloadQuote=async function(id){
     const statusLabel={saved:'SAVED',sent:'SENT',confirmed:'CONFIRMED',cancelled:'CANCELLED'};
     const status=String(q.status||'saved').toLowerCase();
 
+    const addGaneshHeading=()=>{
+      try{
+        const canvas=document.createElement('canvas');
+        canvas.width=900;canvas.height=110;
+        const ctx=canvas.getContext('2d');
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle='#171b20';ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.font='bold 52px "Noto Sans Devanagari","Nirmala UI",sans-serif';
+        ctx.fillText('श्री गणेशाय नमः',canvas.width/2,canvas.height/2);
+        doc.addImage(canvas.toDataURL('image/png'),'PNG',left+(right-left)*0.25,y-3,(right-left)*0.5,9,undefined,'FAST');
+      }catch(e){
+        doc.setFont('helvetica','bold');doc.setFontSize(pdfLayout.headerFont);
+        doc.setTextColor(18,22,27);
+        doc.text('SHREE GANESHAYA NAMAH',(left+right)/2,y+3,{align:'center'});
+      }
+    };
+
+
     const footer=()=>{
       doc.setDrawColor(215,219,223);
       doc.line(left,H-pdfLayout.bottomMargin-13,right,H-pdfLayout.bottomMargin-13);
@@ -13779,31 +13804,27 @@ window.crmDownloadQuote=async function(id){
     doc.setFillColor(255,255,255);
     doc.rect(0,0,W,H,'F');
 
-    // Header
-    doc.setTextColor(18,22,27);
-    doc.setFont('helvetica','bold');
-    doc.setFontSize(pdfLayout.headerFont);
-    doc.text(String(party.company||party.name||'QUOTATION').slice(0,48),left,y);
+    // No party/company name in the top header: centered auspicious heading only.
+    addGaneshHeading();
 
     doc.setFont('helvetica','bold');
     doc.setFontSize(pdfLayout.totalFont);
     doc.setTextColor(18,22,27);
-    doc.text('Quotation No: '+safeText(q.quoteNo||'Quotation'),right,y,{align:'right'});
+    doc.text('Quotation No: '+safeText(q.quoteNo||'Quotation'),right,y+12,{align:'right'});
     doc.setFont('helvetica','normal');
     doc.setTextColor(105,113,122);
-    doc.text('Date: '+(q.dateISO ? new Date(q.dateISO).toLocaleDateString('en-IN') : new Date().toLocaleDateString('en-IN')),right,y+6,{align:'right'});
+    doc.text('Date: '+(q.dateISO ? new Date(q.dateISO).toLocaleDateString('en-IN') : new Date().toLocaleDateString('en-IN')),right,y+18,{align:'right'});
 
-    // Status pill
     const statusText=statusLabel[status]||'SAVED';
     doc.setFont('helvetica','bold');
     doc.setFontSize(Math.max(5,pdfLayout.footerFont));
     const pillW=26;
     doc.setFillColor(242,244,246);
-    doc.roundedRect(right-pillW,y+10,pillW,7,2,2,'F');
+    doc.roundedRect(right-pillW,y+21,pillW,7,2,2,'F');
     doc.setTextColor(45,50,56);
-    doc.text(statusText,right-pillW/2,y+14.7,{align:'center'});
+    doc.text(statusText,right-pillW/2,y+25.7,{align:'center'});
 
-    y=pdfLayout.startY+17;
+    y=pdfLayout.startY+34;
     doc.setDrawColor(215,219,223);
     doc.line(left,y,right,y);
     y+=6;
@@ -13986,6 +14007,24 @@ window.customerDownloadQuote=async function(id){
     const statusLabel={saved:'SAVED',sent:'SENT',confirmed:'CONFIRMED',cancelled:'CANCELLED'};
     const status=String(q.status||'saved').toLowerCase();
 
+    const addGaneshHeading=()=>{
+      try{
+        const canvas=document.createElement('canvas');
+        canvas.width=900;canvas.height=110;
+        const ctx=canvas.getContext('2d');
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle='#171b20';ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.font='bold 52px "Noto Sans Devanagari","Nirmala UI",sans-serif';
+        ctx.fillText('श्री गणेशाय नमः',canvas.width/2,canvas.height/2);
+        doc.addImage(canvas.toDataURL('image/png'),'PNG',left+(right-left)*0.25,y-3,(right-left)*0.5,9,undefined,'FAST');
+      }catch(e){
+        doc.setFont('helvetica','bold');doc.setFontSize(pdfLayout.headerFont);
+        doc.setTextColor(18,22,27);
+        doc.text('SHREE GANESHAYA NAMAH',(left+right)/2,y+3,{align:'center'});
+      }
+    };
+
+
     const footer=()=>{
       doc.setDrawColor(215,219,223);
       doc.line(left,H-pdfLayout.bottomMargin-13,right,H-pdfLayout.bottomMargin-13);
@@ -13998,31 +14037,27 @@ window.customerDownloadQuote=async function(id){
     doc.setFillColor(255,255,255);
     doc.rect(0,0,W,H,'F');
 
-    // Header
-    doc.setTextColor(18,22,27);
-    doc.setFont('helvetica','bold');
-    doc.setFontSize(pdfLayout.headerFont);
-    doc.text(String(party.company||party.name||'QUOTATION').slice(0,48),left,y);
+    // No party/company name in the top header: centered auspicious heading only.
+    addGaneshHeading();
 
     doc.setFont('helvetica','bold');
     doc.setFontSize(pdfLayout.totalFont);
     doc.setTextColor(18,22,27);
-    doc.text('Quotation No: '+safeText(q.quoteNo||'Quotation'),right,y,{align:'right'});
+    doc.text('Quotation No: '+safeText(q.quoteNo||'Quotation'),right,y+12,{align:'right'});
     doc.setFont('helvetica','normal');
     doc.setTextColor(105,113,122);
-    doc.text('Date: '+(q.dateISO ? new Date(q.dateISO).toLocaleDateString('en-IN') : new Date().toLocaleDateString('en-IN')),right,y+6,{align:'right'});
+    doc.text('Date: '+(q.dateISO ? new Date(q.dateISO).toLocaleDateString('en-IN') : new Date().toLocaleDateString('en-IN')),right,y+18,{align:'right'});
 
-    // Status pill
     const statusText=statusLabel[status]||'SAVED';
     doc.setFont('helvetica','bold');
     doc.setFontSize(Math.max(5,pdfLayout.footerFont));
     const pillW=26;
     doc.setFillColor(242,244,246);
-    doc.roundedRect(right-pillW,y+10,pillW,7,2,2,'F');
+    doc.roundedRect(right-pillW,y+21,pillW,7,2,2,'F');
     doc.setTextColor(45,50,56);
-    doc.text(statusText,right-pillW/2,y+14.7,{align:'center'});
+    doc.text(statusText,right-pillW/2,y+25.7,{align:'center'});
 
-    y=pdfLayout.startY+17;
+    y=pdfLayout.startY+34;
     doc.setDrawColor(215,219,223);
     doc.line(left,y,right,y);
     y+=6;
@@ -14100,7 +14135,9 @@ window.customerDownloadQuote=async function(id){
 
       doc.setTextColor(45,50,56);
       doc.text(String(i+1),X(18),y);
-      doc.text(productLines.slice(0,3),X(30),y);
+      const itemImage=await seerviQuotationPdfImage(item);
+      if(itemImage){try{doc.addImage(itemImage,'JPEG',X(25),y-5.5,11,11,undefined,'FAST');}catch(e){console.warn('Customer quotation photo skipped:',e);}}
+      doc.text(productLines.slice(0,3),X(39),y);
       doc.text(safeText(seerviQuotationItemColour(item)||'—').slice(0,18),X(85),y);
       doc.text(safeText(item.hsnCode||item.hsn||'—').slice(0,12),X(109),y);
       doc.text(String(qty),X(132),y);
