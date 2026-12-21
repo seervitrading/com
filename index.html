@@ -9589,20 +9589,27 @@ function quotationNumber(){
   return 'SVQ-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds());
 }
 
-/* V32: robust quotation image lookup. Never call admin-only catalogue APIs for public users. */
+/* V37: resolve quotation photos by the exact product model first.
+   A saved/cart image URL can be stale or belong to a neighbouring model
+   (for example 1707SF instead of 1707CC), so it must not override an exact
+   current-catalogue model match. Names are deliberately not used as a match key. */
 async function seerviQuotationPdfImage(item){
   const direct=[item?.imageWebpUrl,item?.imageUrl,item?.image,item?.photo,item?.thumbnail,item?.imageURL].find(v=>typeof v==='string'&&v.trim());
-  let src=direct?direct.trim():'';
-  if(!src){
-    try{
-      const cat=window.seerviGetPublicCatalogue?.();
-      const all=Array.isArray(cat?.items)?cat.items:[];
-      const ids=[item?.firebaseItemId,item?.itemId,item?.productId,item?.id,item?.catalogueItemId].filter(Boolean).map(String);
-      const keys=[item?.model,item?.name,item?.productName,item?.title].filter(Boolean).map(v=>String(v).trim().toLowerCase());
-      const match=all.find(x=>ids.includes(String(x.id||x.firebaseItemId||''))) || all.find(x=>keys.includes(String(x.model||'').trim().toLowerCase()) || keys.includes(String(x.name||'').trim().toLowerCase()));
-      src=String(match?.imageWebpUrl||match?.imageUrl||match?.image||match?.photo||'').trim();
-    }catch(e){console.warn('[Seervi] Catalogue image lookup failed',e);}
-  }
+  let src='';
+  try{
+    const cat=window.seerviGetPublicCatalogue?.();
+    const all=Array.isArray(cat?.items)?cat.items:[];
+    const norm=v=>String(v??'').trim().toLowerCase().replace(/\s+/g,' ');
+    const model=norm(item?.model || item?.productCode || item?.sku);
+    const ids=[item?.firebaseItemId,item?.itemId,item?.productId,item?.id,item?.catalogueItemId].filter(Boolean).map(String);
+    // Exact model match takes precedence over any URL copied into a saved quotation.
+    const modelMatch=model ? all.find(x=>norm(x.model || x.productCode || x.sku)===model) : null;
+    const idMatch=!modelMatch ? all.find(x=>ids.includes(String(x.id||x.firebaseItemId||''))) : null;
+    const match=modelMatch||idMatch;
+    src=String(match?.imageWebpUrl||match?.imageUrl||match?.image||match?.photo||'').trim();
+  }catch(e){console.warn('[Seervi] Catalogue image lookup failed',e);}
+  // Only fall back to the saved image if no exact current-catalogue record exists.
+  if(!src)src=direct?direct.trim():'';
   if(!src)return '';
   if(/^data:image\/(jpeg|jpg|png)$/i.test(src))return src;
   try{
@@ -9658,12 +9665,7 @@ async function downloadCartPDF(){
   doc.setTextColor(18,22,27);
   doc.setFont('helvetica','bold');
   doc.setFontSize(pdfLayout.headerFont);
-  doc.text('SEERVI TRADING',left,y);
-
-  doc.setFont('helvetica','normal');
-  doc.setFontSize(pdfLayout.bodyFont);
-  doc.setTextColor(105,113,122);
-  doc.text('WHOLESALE PRODUCT QUOTATION',left,y+7);
+  doc.text(String(c.company||c.name||'QUOTATION').slice(0,48),left,y);
 
   doc.setTextColor(18,22,27);
   doc.setFontSize(pdfLayout.bodyFont);
@@ -9806,8 +9808,7 @@ async function downloadCartPDF(){
   doc.setFont('helvetica','normal');
   doc.setFontSize(pdfLayout.footerFont);
   doc.setTextColor(120,128,136);
-  doc.text('Seervi Trading | Nagarbhavi Circle, Jannabharathi Main Road, Bengaluru – 566072',left,H-pdfLayout.bottomMargin-5);
-  doc.text('This quotation is prepared based on the rates entered in the cart.',left,H-pdfLayout.bottomMargin);
+  doc.text('Page '+doc.internal.getNumberOfPages(),right,H-pdfLayout.bottomMargin-5,{align:'right'});
 
   doc.save('Seervi_Quotation_'+new Date().toISOString().slice(0,10)+'.pdf');
 }
@@ -13343,12 +13344,10 @@ window.crmEditQuote=async function(id){
   const quoteNorm=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,' ');
   seerviCart=(q.items||[]).map(x=>{
     const ids=[x.firebaseItemId,x.itemId,x.productId,x.id,x.catalogueItemId].filter(Boolean).map(String);
-    const model=quoteNorm(x.model||x.name||x.productName);
-    const name=quoteNorm(x.name||x.productName||x.model);
-    const match=quoteCatalogue.find(p=>ids.includes(String(p.id||p.firebaseItemId||'')))
-      ||quoteCatalogue.find(p=>model && quoteNorm(p.model)===model)
-      ||quoteCatalogue.find(p=>name && quoteNorm(p.name)===name);
-    const photo=String(x.imageWebpUrl||x.imageUrl||x.image||x.photo||x.thumbnail||match?.imageWebpUrl||match?.imageUrl||match?.image||match?.photo||'').trim();
+    const model=quoteNorm(x.model||x.productCode||x.sku);
+    const match=(model ? quoteCatalogue.find(p=>quoteNorm(p.model||p.productCode||p.sku)===model) : null)
+      ||quoteCatalogue.find(p=>ids.includes(String(p.id||p.firebaseItemId||'')));
+    const photo=String(match?.imageWebpUrl||match?.imageUrl||match?.image||match?.photo||x.imageWebpUrl||x.imageUrl||x.image||x.photo||x.thumbnail||'').trim();
     return {
       ...x,
       type:x.type||'',
@@ -13749,9 +13748,8 @@ window.crmDownloadQuote=async function(id){
   const q=adminGlobalQuotes.find(x=>x.id===id) || crmQuotes.find(x=>x.id===id);
   if(!q){seerviToastAlert('Quotation not found. Refresh the Admin Panel.');return;}
 
-  const party=adminGlobalParties.find(p=>p.id===q.partyId) ||
-              crmParties.find(p=>p.id===q.partyId) ||
-              q.customer || {};
+  const party=q.customer || adminGlobalParties.find(p=>p.id===q.partyId) ||
+              crmParties.find(p=>p.id===q.partyId) || {};
 
   try{
     await window.SeerviAssets.ensurePdf();
@@ -13775,8 +13773,6 @@ window.crmDownloadQuote=async function(id){
       doc.setFont('helvetica','normal');
       doc.setFontSize(Math.max(5,pdfLayout.footerFont));
       doc.setTextColor(120,128,136);
-      doc.text('Seervi Trading | Nagarbhavi Circle, Jannabharathi Main Road, Bengaluru - 566072',left,H-pdfLayout.bottomMargin-6);
-      doc.text('Quotation generated from saved CRM data.',left,H-pdfLayout.bottomMargin-1);
       doc.text('Page '+doc.internal.getNumberOfPages(),right,H-pdfLayout.bottomMargin-1,{align:'right'});
     };
 
@@ -13787,12 +13783,7 @@ window.crmDownloadQuote=async function(id){
     doc.setTextColor(18,22,27);
     doc.setFont('helvetica','bold');
     doc.setFontSize(pdfLayout.headerFont);
-    doc.text('SEERVI TRADING',left,y);
-
-    doc.setFont('helvetica','normal');
-    doc.setFontSize(pdfLayout.bodyFont);
-    doc.setTextColor(105,113,122);
-    doc.text('WHOLESALE PRODUCT QUOTATION',left,y+7);
+    doc.text(String(party.company||party.name||'QUOTATION').slice(0,48),left,y);
 
     doc.setFont('helvetica','bold');
     doc.setFontSize(pdfLayout.totalFont);
@@ -13812,10 +13803,10 @@ window.crmDownloadQuote=async function(id){
     doc.setTextColor(45,50,56);
     doc.text(statusText,right-pillW/2,y+14.7,{align:'center'});
 
-    y=pdfLayout.startY+22;
+    y=pdfLayout.startY+17;
     doc.setDrawColor(215,219,223);
     doc.line(left,y,right,y);
-    y+=9;
+    y+=6;
 
     // Complete saved party details
     doc.setTextColor(18,22,27);
@@ -13830,29 +13821,14 @@ window.crmDownloadQuote=async function(id){
 
     const partyName=String(party.name||'—');
     const company=String(party.company||'—');
-    const phone=String(party.phone||party.whatsapp||'—');
-    const email=String(party.email||'—');
-    const city=String(party.city||'—');
-    const address=String(party.address||party.fullAddress||'—');
-    const gstin=String(party.gstin||party.gst||'');
 
-    doc.text('Customer: '+safeText(partyName),left,y);
+    doc.text('Customer: '+safeText(partyName).slice(0,48),left,y);
     doc.text('Company / Shop: '+safeText(company).slice(0,48),X(105),y);
     y+=5;
-    doc.text('Phone: '+safeText(phone),left,y);
-    doc.text('Email: '+safeText(email).slice(0,48),X(105),y);
-    y+=5;
-    doc.text('City: '+safeText(city),left,y);
-    if(gstin) doc.text('GSTIN: '+safeText(gstin).slice(0,45),X(105),y);
-    y+=5;
 
-    const addressColumnWidth=Math.max(55, X(101)-left-3); // keep address inside the left customer-details column
-    const addrLines=doc.splitTextToSize('Address: '+safeText(address),addressColumnWidth);
-    doc.text(addrLines,left,y);
-    y+=Math.max(7,addrLines.length*4.3);
-
-    // Items
-    y+=12; // requested 12px visual gap before quotation item table
+    // Keep the quotation compact: omit phone, email, city, address and GSTIN.
+    // Items begin immediately after the two requested party-name fields.
+    y+=4;
     const items=q.items||[];
     const drawHeader=()=>{
       if(y>H-pdfLayout.bottomMargin-37){
@@ -13990,7 +13966,7 @@ window.customerDownloadQuote=async function(id){
   const q=customerQuotes.find(x=>x.id===id);
   if(!q){seerviToastAlert('Quotation not found. Please refresh your Customer Portal.');return;}
 
-  const party=customerParty || q.customer || {};
+  const party=q.customer || customerParty || {};
 
   try{
     // Customer portal downloads must load the PDF engine on demand, just like
@@ -14016,8 +13992,6 @@ window.customerDownloadQuote=async function(id){
       doc.setFont('helvetica','normal');
       doc.setFontSize(Math.max(5,pdfLayout.footerFont));
       doc.setTextColor(120,128,136);
-      doc.text('Seervi Trading | Nagarbhavi Circle, Jannabharathi Main Road, Bengaluru - 566072',left,H-pdfLayout.bottomMargin-6);
-      doc.text('Quotation generated from saved CRM data.',left,H-pdfLayout.bottomMargin-1);
       doc.text('Page '+doc.internal.getNumberOfPages(),right,H-pdfLayout.bottomMargin-1,{align:'right'});
     };
 
@@ -14028,12 +14002,7 @@ window.customerDownloadQuote=async function(id){
     doc.setTextColor(18,22,27);
     doc.setFont('helvetica','bold');
     doc.setFontSize(pdfLayout.headerFont);
-    doc.text('SEERVI TRADING',left,y);
-
-    doc.setFont('helvetica','normal');
-    doc.setFontSize(pdfLayout.bodyFont);
-    doc.setTextColor(105,113,122);
-    doc.text('WHOLESALE PRODUCT QUOTATION',left,y+7);
+    doc.text(String(party.company||party.name||'QUOTATION').slice(0,48),left,y);
 
     doc.setFont('helvetica','bold');
     doc.setFontSize(pdfLayout.totalFont);
@@ -14053,10 +14022,10 @@ window.customerDownloadQuote=async function(id){
     doc.setTextColor(45,50,56);
     doc.text(statusText,right-pillW/2,y+14.7,{align:'center'});
 
-    y=pdfLayout.startY+22;
+    y=pdfLayout.startY+17;
     doc.setDrawColor(215,219,223);
     doc.line(left,y,right,y);
-    y+=9;
+    y+=6;
 
     // Complete saved party details
     doc.setTextColor(18,22,27);
@@ -14071,29 +14040,14 @@ window.customerDownloadQuote=async function(id){
 
     const partyName=String(party.name||'—');
     const company=String(party.company||'—');
-    const phone=String(party.phone||party.whatsapp||'—');
-    const email=String(party.email||'—');
-    const city=String(party.city||'—');
-    const address=String(party.address||party.fullAddress||'—');
-    const gstin=String(party.gstin||party.gst||'');
 
-    doc.text('Customer: '+safeText(partyName),left,y);
+    doc.text('Customer: '+safeText(partyName).slice(0,48),left,y);
     doc.text('Company / Shop: '+safeText(company).slice(0,48),X(105),y);
     y+=5;
-    doc.text('Phone: '+safeText(phone),left,y);
-    doc.text('Email: '+safeText(email).slice(0,48),X(105),y);
-    y+=5;
-    doc.text('City: '+safeText(city),left,y);
-    if(gstin) doc.text('GSTIN: '+safeText(gstin).slice(0,45),X(105),y);
-    y+=5;
 
-    const addressColumnWidth=Math.max(55, X(101)-left-3); // keep address inside the left customer-details column
-    const addrLines=doc.splitTextToSize('Address: '+safeText(address),addressColumnWidth);
-    doc.text(addrLines,left,y);
-    y+=Math.max(7,addrLines.length*4.3);
-
-    // Items
-    y+=12; // requested 12px visual gap before quotation item table
+    // Keep the quotation compact: omit phone, email, city, address and GSTIN.
+    // Items begin immediately after the two requested party-name fields.
+    y+=4;
     const items=q.items||[];
     const drawHeader=()=>{
       if(y>H-pdfLayout.bottomMargin-37){
