@@ -15170,10 +15170,24 @@ window.crmDeleteParty=async function(id){
   const input=document.getElementById('crmDeleteConfirmInput');
   const submit=document.getElementById('crmDeleteConfirmSubmit');
   const text=document.getElementById('crmDeleteConfirmText');
+
+  // Render the confirmation dialog directly under <body>, not inside the
+  // Home/Quotation panel. This prevents transformed/scrolling panel ancestors
+  // from relocating the fixed overlay to the Home page.
+  if(modal && modal.parentElement!==document.body){
+    document.body.appendChild(modal);
+  }
+
   if(text) text.textContent='You are about to delete all quotation, invoice, rate-history and ledger data for '+adminPartyLabel(party)+'. The party profile and login account will be kept.';
   if(input){input.value='';}
   if(submit)submit.disabled=true;
-  if(modal){modal.classList.add('show');modal.setAttribute('aria-hidden','false');}
+  if(modal){
+    modal.classList.add('show');
+    modal.setAttribute('aria-hidden','false');
+    modal.style.position='fixed';
+    modal.style.inset='0';
+    modal.style.zIndex='100500';
+  }
   setTimeout(()=>input?.focus(),50);
 };
 
@@ -15186,7 +15200,13 @@ window.crmCancelDeleteParty=function(event){
   if(event && event.target!==event.currentTarget) return;
   crmPendingDeletePartyId='';
   const modal=document.getElementById('crmDeleteConfirmModal');
-  if(modal){modal.classList.remove('show');modal.setAttribute('aria-hidden','true');}
+  if(modal){
+    modal.classList.remove('show');
+    modal.setAttribute('aria-hidden','true');
+    modal.style.removeProperty('position');
+    modal.style.removeProperty('inset');
+    modal.style.removeProperty('z-index');
+  }
 };
 
 window.crmConfirmDeleteParty=async function(){
@@ -15242,7 +15262,13 @@ window.crmConfirmDeleteParty=async function(){
     if(crmPartyId===id) crmPartyId=id;
     crmPendingDeletePartyId='';
     const modal=document.getElementById('crmDeleteConfirmModal');
-    if(modal){modal.classList.remove('show');modal.setAttribute('aria-hidden','true');}
+    if(modal){
+      modal.classList.remove('show');
+      modal.setAttribute('aria-hidden','true');
+      modal.style.removeProperty('position');
+      modal.style.removeProperty('inset');
+      modal.style.removeProperty('z-index');
+    }
     await crmRefreshParties();
     await crmLoadGlobalAdmin();
     crmNewParty();
