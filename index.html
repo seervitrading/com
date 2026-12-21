@@ -13265,7 +13265,7 @@ function crmRenderGlobalAdmin(){
         <span>${safeEsc(p.phone||p.email||'No contact')}</span>
         <span>${safeEsc(p.city||'')}</span>
         <span class="crm-row-actions">
-          <button class="admin-global-delete" type="button" onclick="crmDeleteParty('${safeEsc(p.id)}')">DELETE</button>
+          <button class="admin-global-delete" type="button" onclick="event.preventDefault();event.stopPropagation();crmDeleteParty('${safeEsc(p.id)}');return false;">DELETE</button>
         </span>
       </div>`).join('') : '<div class="admin-global-empty">No parties saved yet.</div>';
   }
@@ -15186,9 +15186,13 @@ window.crmDeleteParty=async function(id){
     modal.setAttribute('aria-hidden','false');
     modal.style.position='fixed';
     modal.style.inset='0';
-    modal.style.zIndex='100500';
+    modal.style.zIndex='2147483000';
+    modal.style.display='flex';
+    // Do not trigger the mobile keyboard while the dialog is opening.
+    if(!window.matchMedia('(max-width: 700px)').matches){
+      setTimeout(()=>input?.focus(),120);
+    }
   }
-  setTimeout(()=>input?.focus(),50);
 };
 
 window.crmDeleteConfirmInputChanged=function(value){
@@ -15206,6 +15210,7 @@ window.crmCancelDeleteParty=function(event){
     modal.style.removeProperty('position');
     modal.style.removeProperty('inset');
     modal.style.removeProperty('z-index');
+    modal.style.removeProperty('display');
   }
 };
 
@@ -15268,6 +15273,7 @@ window.crmConfirmDeleteParty=async function(){
       modal.style.removeProperty('position');
       modal.style.removeProperty('inset');
       modal.style.removeProperty('z-index');
+      modal.style.removeProperty('display');
     }
     await crmRefreshParties();
     await crmLoadGlobalAdmin();
