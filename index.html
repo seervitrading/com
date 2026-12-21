@@ -9742,7 +9742,7 @@ async function downloadCartPDF(){
   doc.setFontSize(pdfLayout.tableFont);
   doc.setTextColor(30,35,40);
   doc.text('SR',X(18),tableTop);
-  doc.text('PHOTO / PRODUCT',X(39),tableTop);
+  doc.text('PRODUCT',X(39),tableTop);
   doc.text('COLOUR',X(85),tableTop);
   doc.text('HSN',X(109),tableTop);
   doc.text('QTY',X(132),tableTop);
@@ -13845,16 +13845,11 @@ window.crmDownloadQuote=async function(id){
     doc.setTextColor(105,113,122);
     doc.text('Date: '+(q.dateISO ? new Date(q.dateISO).toLocaleDateString('en-IN') : new Date().toLocaleDateString('en-IN')),right,y+18,{align:'right'});
 
+    // Saved/Sent status pill intentionally omitted from the quotation header.
     const statusText=statusLabel[status]||'SAVED';
-    doc.setFont('helvetica','bold');
-    doc.setFontSize(Math.max(5,pdfLayout.footerFont));
-    const pillW=26;
-    doc.setFillColor(242,244,246);
-    doc.roundedRect(right-pillW,y+21,pillW,7,2,2,'F');
-    doc.setTextColor(45,50,56);
-    doc.text(statusText,right-pillW/2,y+25.7,{align:'center'});
 
-    y=pdfLayout.startY+29;
+    // Bring customer details and the item table upward; no reserved status row.
+    y=pdfLayout.startY+21;
     doc.setDrawColor(215,219,223);
     doc.line(left,y,right,y);
     y+=6;
@@ -13895,7 +13890,7 @@ window.crmDownloadQuote=async function(id){
       doc.setFontSize(pdfLayout.tableFont);
       doc.setTextColor(30,35,40);
       doc.text('SR',X(18),y);
-      doc.text('PHOTO / PRODUCT',X(39),y);
+      doc.text('PRODUCT',X(39),y);
       doc.text('COLOUR',X(85),y);
       doc.text('HSN',X(109),y);
       doc.text('QTY',X(132),y);
@@ -14078,16 +14073,11 @@ window.customerDownloadQuote=async function(id){
     doc.setTextColor(105,113,122);
     doc.text('Date: '+(q.dateISO ? new Date(q.dateISO).toLocaleDateString('en-IN') : new Date().toLocaleDateString('en-IN')),right,y+18,{align:'right'});
 
+    // Saved/Sent status pill intentionally omitted from the quotation header.
     const statusText=statusLabel[status]||'SAVED';
-    doc.setFont('helvetica','bold');
-    doc.setFontSize(Math.max(5,pdfLayout.footerFont));
-    const pillW=26;
-    doc.setFillColor(242,244,246);
-    doc.roundedRect(right-pillW,y+21,pillW,7,2,2,'F');
-    doc.setTextColor(45,50,56);
-    doc.text(statusText,right-pillW/2,y+25.7,{align:'center'});
 
-    y=pdfLayout.startY+29;
+    // Bring customer details and the item table upward; no reserved status row.
+    y=pdfLayout.startY+21;
     doc.setDrawColor(215,219,223);
     doc.line(left,y,right,y);
     y+=6;
