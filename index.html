@@ -17675,6 +17675,8 @@ function seerviPublicMillis(v){
 }
 
 // Public catalogue is now category-first and lazy-loaded.
+// Public customer sessions are authenticated on publicSignupAuth, so
+// public catalogue reads must use its paired publicSignupDb instance.
 // Initial page load reads ONLY active categories. Product documents are fetched
 // only when a visitor opens a category, so the browser never receives the full
 // catalogue just to display the homepage.
@@ -17760,7 +17762,7 @@ async function seerviPublicLoadCatalogue(force=false){
     try{
       const catSnap=await seerviCachedRead(
         'public:itemCategories:500',
-        ()=>getDocs(query(collection(db,SEERVI_ITEM_CATEGORIES_COLLECTION),where('active','==',true),limit(500))),
+        ()=>getDocs(query(collection(publicSignupDb,SEERVI_ITEM_CATEGORIES_COLLECTION),where('active','==',true),limit(500))),
         SEERVI_BROWSER_CACHE_TTL
       );
       seerviPublicCategories=catSnap.docs
@@ -17854,7 +17856,7 @@ async function seerviPublicLoadCategoryItems(categoryId){
       // Keep only the selected category subscribed. Switching categories and
       // returning to the category tiles releases the previous listener.
       seerviPublicStopCategoryListeners(id);
-      const watchQuery=query(collection(db,SEERVI_ITEMS_COLLECTION),where('categoryId','==',id),limit(500));
+      const watchQuery=query(collection(publicSignupDb,SEERVI_ITEMS_COLLECTION),where('categoryId','==',id),limit(500));
       unsubscribe=onSnapshot(watchQuery,snap=>{
         const items=snap.docs
           .map(d=>({id:d.id,...d.data()}))
@@ -17901,7 +17903,7 @@ async function seerviPublicLoadCategoryInventory(categoryId){
     // only the selected category when its products are opened.
     const snap=await seerviCachedRead(
       `public:inventory:category:${id}:500`,
-      ()=>getDocs(query(collection(db,'inventory'),where('categoryId','==',id),limit(500))),
+      ()=>getDocs(query(collection(publicSignupDb,'inventory'),where('categoryId','==',id),limit(500))),
       60000
     );
     snap.forEach(d=>{
