@@ -17677,6 +17677,9 @@ function seerviPublicMillis(v){
 // Public catalogue is now category-first and lazy-loaded.
 // Public customer sessions are authenticated on publicSignupAuth, so
 // public catalogue reads must use its paired publicSignupDb instance.
+// Firestore rules permit public item reads only when active == true;
+// every category product query must include that exact filter so the
+// query is provably safe for customer sessions (not just filtered client-side).
 // Initial page load reads ONLY active categories. Product documents are fetched
 // only when a visitor opens a category, so the browser never receives the full
 // catalogue just to display the homepage.
@@ -17856,7 +17859,12 @@ async function seerviPublicLoadCategoryItems(categoryId){
       // Keep only the selected category subscribed. Switching categories and
       // returning to the category tiles releases the previous listener.
       seerviPublicStopCategoryListeners(id);
-      const watchQuery=query(collection(publicSignupDb,SEERVI_ITEMS_COLLECTION),where('categoryId','==',id),limit(500));
+      const watchQuery=query(
+        collection(publicSignupDb,SEERVI_ITEMS_COLLECTION),
+        where('categoryId','==',id),
+        where('active','==',true),
+        limit(500)
+      );
       unsubscribe=onSnapshot(watchQuery,snap=>{
         const items=snap.docs
           .map(d=>({id:d.id,...d.data()}))
